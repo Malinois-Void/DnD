@@ -1,0 +1,342 @@
+{
+  "id": "luna-moonbeam",
+  "name": "Luna Moonbeam",
+  "player": "Void",
+  "species": "Human",
+  "classes": [
+    {
+      "name": "Druid",
+      "level": 3,
+      "subclass": "Circle of the Land (Tropical)"
+    }
+  ],
+  "background": "Criminal",
+  "experience": "Milestone",
+  "alignment": "Chaotic Neutral",
+  "faith": "Shar",
+  "abilities": {
+    "str": 8,
+    "dex": 13,
+    "con": 15,
+    "int": 14,
+    "wis": 15,
+    "cha": 10
+  },
+  "savingThrowProficiencies": ["int", "wis"],
+  "skillProficiencies": ["animal-handling", "nature", "sleight-of-hand", "stealth"],
+  "expertise": [],
+  "combat": {
+    "ac": 11,
+    "speed": [{ "type": "Walking", "value": "30 ft." }],
+    "initiative": { "bonus": 2, "note": "Alert: add +2 to Initiative rolls" },
+    "hp": { "max": 24, "current": 24, "temp": 0 },
+    "hitDice": { "total": 3, "die": "d8" }
+  },
+  "resources": [
+    {
+      "id": "wild-shape",
+      "name": "Wild Shape",
+      "max": 2,
+      "recharge": "Long Rest",
+      "note": "Regain one expended use after finishing a Short Rest."
+    }
+  ],
+  "spellcasting": {
+    "class": "Druid",
+    "ability": "wis",
+    "slots": "full-caster"
+  },
+  "spells": [
+    {
+      "name": "Poison Spray",
+      "level": 0,
+      "source": "Druid",
+      "saveAttack": "+4",
+      "time": "1A",
+      "range": "30 ft.",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "notes": "V/S",
+      "ref": "PHB-2024 306"
+    },
+    {
+      "name": "Produce Flame",
+      "level": 0,
+      "source": "Druid",
+      "saveAttack": "+4",
+      "time": "1BA",
+      "range": "Self",
+      "components": "V, S",
+      "duration": "10 minutes",
+      "notes": "D: 10m, V/S",
+      "ref": "PHB-2024 308"
+    },
+    {
+      "name": "Healing Word",
+      "level": 1,
+      "source": "Druid",
+      "saveAttack": "--",
+      "time": "1BA",
+      "range": "60 ft.",
+      "components": "V",
+      "duration": "Instantaneous",
+      "notes": "V",
+      "ref": "PHB-2024 284"
+    },
+    {
+      "name": "Ice Knife",
+      "level": 1,
+      "source": "Druid",
+      "saveAttack": "DEX 12 / +4",
+      "time": "1A",
+      "range": "60 ft./5 ft. Sphere",
+      "components": "S, M",
+      "duration": "Instantaneous",
+      "notes": "5 ft. Sphere, S/M",
+      "ref": "PHB-2024 287"
+    },
+    {
+      "name": "Absorb Elements",
+      "level": 1,
+      "source": "Druid",
+      "saveAttack": "--",
+      "time": "1R",
+      "range": "Self",
+      "components": "S",
+      "duration": "1 round",
+      "notes": "D: 1Rnd, S",
+      "ref": "EE 150"
+    },
+    {
+      "name": "Goodberry",
+      "level": 1,
+      "source": "Druid",
+      "saveAttack": "--",
+      "time": "1A",
+      "range": "Self",
+      "components": "V, S, M",
+      "duration": "24 hours",
+      "notes": "D: 24h, V/S/M",
+      "ref": "PHB-2024 280"
+    },
+    {
+      "name": "Moonbeam",
+      "level": 2,
+      "source": "Druid",
+      "saveAttack": "CON 12",
+      "time": "1A",
+      "range": "120 ft./5 ft. Cylinder",
+      "components": "V, S, M",
+      "duration": "Concentration, up to 1 minute",
+      "notes": "D: 1m, 5 ft. Cylinder, V/S/M",
+      "ref": "PHB-2024 300"
+    },
+    {
+      "name": "Web",
+      "level": 2,
+      "source": "Circle of the Land Spells",
+      "saveAttack": "DEX 12",
+      "time": "1A",
+      "range": "60 ft./20 ft. Cube",
+      "components": "V, S, M",
+      "duration": "Concentration, up to 1 hour",
+      "notes": "D: 1h, 20 ft. Cube, V/S/M",
+      "ref": "PHB-2024 340"
+    }
+  ],
+  "attacks": [
+    { "name": "Poison Spray", "hit": "+4", "damage": "1d12 Poison", "notes": "V/S" },
+    { "name": "Produce Flame", "hit": "+4", "damage": "1d8 Fire", "notes": "D: 10m, V/S" },
+    { "name": "Unarmed Strike", "hit": "+1", "damage": "0 Bludgeoning", "notes": "" }
+  ],
+  "actions": {
+    "standard": [
+      "Attack",
+      "Magic",
+      "Dash",
+      "Disengage",
+      "Dodge",
+      "Help",
+      "Hide",
+      "Ready",
+      "Search",
+      "Utilize",
+      "Opportunity Attack",
+      "Grapple",
+      "Shove",
+      "Improvise",
+      "Two-Weapon Fighting",
+      "Interact with an Object",
+      "Study",
+      "Influence"
+    ],
+    "bonus": [
+      {
+        "name": "Wild Shape",
+        "uses": "2 / Long Rest",
+        "text": "You shape-shift into a Beast form that you have learned for this feature. You stay in that form for 1 hour or until you use Wild Shape again, have the Incapacitated condition, or die. You can also leave the form early as a Bonus Action.",
+        "rules": [
+          "You retain your personality, memories, and ability to speak.",
+          "When you assume a Wild Shape form, you gain 3 Temporary HP.",
+          "Your game statistics are replaced by the Beast's stat block, but you retain your creature type; HP; Hit Dice; Int., Wis., and Cha. scores; class features; languages; and feats.",
+          "You retain your skill and saving throws and use your Proficiency Bonus for them, and gain any proficiencies of the creature. If the Beast's stat block has a higher skill or saving throw modifier, use the one in the stat block.",
+          "You can't cast spells, but shape-shifting doesn't break your Concentration."
+        ]
+      }
+    ],
+    "special": [
+      {
+        "name": "Leave Druidic Message",
+        "text": "You can use Druidic to leave hidden messages. You and others who know Druidic automatically spot such a message. Others spot the message's presence with a successful DC 15 Intelligence (Investigation) check but can't decipher it without magic."
+      }
+    ]
+  },
+  "features": {
+    "class": [
+      {
+        "name": "Core Druid Traits",
+        "ref": "PHB-2024 79"
+      },
+      {
+        "name": "Spellcasting",
+        "ref": "PHB-2024 79"
+      },
+      {
+        "name": "Druidic",
+        "ref": "PHB-2024 80",
+        "text": "You know Druidic and always have Speak with Animals prepared. You can use Druidic to leave hidden messages. Others spot the message with a DC 15 Investigation check but cannot decipher it without magic."
+      },
+      {
+        "name": "Primal Order — Warden",
+        "ref": "PHB-2024 80",
+        "text": "Trained for battle, you gain proficiency with Martial weapons and training with Medium armor."
+      },
+      {
+        "name": "Wild Shape",
+        "ref": "PHB-2024 80",
+        "text": "As a Bonus Action, you shape-shift into a Beast form that you have learned for this feature. You stay in that form for 1 hour or until you use Wild Shape again, have the Incapacitated condition, or die. You can use Wild Shape 2 times per Long Rest, and regain one expended use after finishing a Short Rest.",
+        "sub": [
+          "Level 2: You know 4 Beast Forms with a max CR of 1/4 that lack a Fly Speed.",
+          "Level 4: You know 6 Beast Forms with a max CR of 1/2 that lack a Fly Speed.",
+          "Level 8: You know 8 Beast Forms with a max CR of 1 and can adopt a form that has a Fly Speed."
+        ]
+      },
+      {
+        "name": "Wild Companion",
+        "ref": "PHB-2024 81",
+        "text": "As a Magic action, you can expend a spell slot or a use of Wild Shape to cast Find Familiar without Material components. When you cast the spell in this way, the familiar is Fey and disappears when you finish a Long Rest."
+      },
+      {
+        "name": "Druid Subclass — Circle of the Land",
+        "ref": "PHB-2024 81"
+      },
+      {
+        "name": "Circle of the Land Spells — Tropical Land",
+        "ref": "PHB-2024 84"
+      },
+      {
+        "name": "Land's Aid",
+        "ref": "PHB-2024 85",
+        "text": "As a Magic action, you can expend a use of Wild Shape and choose a point within 60 ft. of you. A 10-ft.-radius Sphere is centered on that point; each creature of your choice in the Sphere must make a DC 12 Con. saving throw, taking 2d6 Necrotic damage on a failed save or half as much on a successful one. One creature of your choice in that area regains 2d6 HP."
+      }
+    ],
+    "species": [
+      { "name": "Creature Type", "ref": "PHB-2024 194", "text": "You're a Humanoid." },
+      { "name": "Size", "ref": "PHB-2024 194", "text": "Your Size is Medium or Small, chosen when you select this species." },
+      { "name": "Speed", "ref": "PHB-2024 194", "text": "Your Speed is 30 ft." },
+      { "name": "Resourceful", "ref": "PHB-2024 194", "text": "You gain Heroic Inspiration whenever you finish a Long Rest." },
+      { "name": "Skillful", "ref": "PHB-2024 193", "text": "You gain proficiency in one skill of your choice." },
+      { "name": "Versatile", "ref": "PHB-2024 194", "text": "You gain an Origin feat of your choice." }
+    ],
+    "feats": [
+      {
+        "name": "Magic Initiate (Druid)",
+        "ref": "PHB-2024 201",
+        "text": "Two Cantrips: you learn two cantrips of your choice from the Druid spell list. Int., Wis., or Cha. is your spellcasting ability for this feat's spells. Level 1 Spell: choose a level 1 spell from the Druid spell list; you always have it prepared, and you can cast it once without a spell slot (regained on a Long Rest) or cast it using any spell slots you have. Spell Change: whenever you gain a new level, you can replace one of the spells you chose with a different spell of the same level from the chosen spell list. Repeatable: you can take this feat more than once, but you must choose a different spell list each time."
+      },
+      {
+        "name": "Alert",
+        "ref": "PHB-2024 200",
+        "text": "Initiative Proficiency: when you roll Initiative, add +2 to the roll. Initiative Swap: immediately after you roll Initiative, you can swap your Initiative with the Initiative of one willing ally in the same combat. You can't make this swap if you or the ally has the Incapacitated condition."
+      },
+      {
+        "name": "Criminal Ability Score Improvements",
+        "ref": "PHB-2024 179",
+        "text": "Increase three scores (+1 / +1 / +1)."
+      }
+    ]
+  },
+  "proficiencies": {
+    "Armor": "Light Armor, Medium Armor, Shields",
+    "Weapons": "Martial Weapons, Simple Weapons",
+    "Tools": "Herbalism Kit, Thieves' Tools",
+    "Languages": "Common, Common Sign Language, Draconic, Druidic"
+  },
+  "currency": { "cp": 0, "sp": 0, "ep": 0, "gp": 0, "pp": 0 },
+  "equipment": {
+    "groups": [
+      {
+        "name": "Carried Gear",
+        "items": [
+          { "name": "Shield", "qty": 1, "weight": 6 },
+          { "name": "Leather Armor", "qty": 1, "weight": 10 },
+          { "name": "Quarterstaff", "qty": 1, "weight": 4 },
+          { "name": "Sickle", "qty": 1, "weight": 2 },
+          { "name": "Oil", "qty": 2, "weight": 2 },
+          { "name": "Backpack", "qty": 1, "weight": 5 },
+          { "name": "Rations", "qty": 10, "weight": 20 },
+          { "name": "Rope", "qty": 1, "weight": 5 },
+          { "name": "Bedroll", "qty": 1, "weight": 7 },
+          { "name": "Tinderbox", "qty": 1, "weight": 1 },
+          { "name": "Torch", "qty": 10, "weight": 10 },
+          { "name": "Waterskin", "qty": 1, "weight": 5 },
+          { "name": "Herbalism Kit", "qty": 1, "weight": 3 },
+          { "name": "Druidic Focus", "qty": 1, "weight": 0 }
+        ]
+      },
+      {
+        "name": "Burglar's Pack",
+        "items": [
+          { "name": "Crowbar", "qty": 1, "weight": 5 },
+          { "name": "Hammer", "qty": 1, "weight": 3 },
+          { "name": "Piton", "qty": 10, "weight": 2.5 },
+          { "name": "Rations (1 day)", "qty": 10, "weight": 20 },
+          { "name": "Rope, Hempen (50 feet)", "qty": 1, "weight": 10 },
+          { "name": "Tinderbox", "qty": 1, "weight": 1 },
+          { "name": "Torch", "qty": 10, "weight": 10 },
+          { "name": "Waterskin", "qty": 1, "weight": 5 }
+        ]
+      }
+    ],
+    "attuned": []
+  },
+  "details": {
+    "Gender": "Female",
+    "Age": "12",
+    "Size": "Small",
+    "Height": "26 inches",
+    "Weight": "55 lbs",
+    "Alignment": "Chaotic Neutral",
+    "Faith": "Shar",
+    "Skin": "Light tan",
+    "Eyes": "Brown",
+    "Hair": "Long, straight fawn",
+    "Allies": "A motley pack of abandoned hounds.",
+    "Organizations": "The Zhentarim.",
+    "Enemies": "The Lord's Alliance."
+  },
+  "personality": {
+    "traits": "I am most at peace when I am alone in the dark, where the only sound is the rhythm of my own breathing.",
+    "ideals": "I value the silence of the night. I only need a shadow deep enough to hide in and a target that doesn't see me.",
+    "bonds": "The animals from her pack.",
+    "flaws": "Bright lights, crowded markets, and sudden loud noises trigger a panic. I get startled more easily."
+  },
+  "appearance": "Luna Moonbeam is tiny, standing at just twenty-six inches tall, but even though she's only twelve, she has a wild, playful energy that is honestly kind of intimidating. She's usually seen in baggy clothing with a natural vibe that hangs loosely over her light tan skin, with her long, straight fawn hair falling all around her face. It doesn't hide the permanent signs of her lycan curse, like the tufted wolf ears twitching on her head or the tail swaying behind her even in her human form. Hidden under her clothes is a distinctive trail of dark paw-print markings. Her dark brown eyes shine with a chaotic, playful malice; she's rarely seen without her curved sickle.",
+  "backstory": "Luna Moonbeam was born beneath a full winter moon, her first howl echoing through the walls of her family's hidden home. Long before her birth, her father had been wounded by a werewolf during a scouting mission outside the city. The curse settled deep into his blood, and before the priests could purge it, Luna's mother discovered she was pregnant. Their child would inherit more than a name. She would be born with the ancient hunger of the moon in her bones. Her parents tried to give her a normal life, and as a small child Luna even attempted to hide her wolf ears and bushy tail beneath scarves and oversized clothes. But the city's laws were sharp as steel against her kind, and the people's eyes sharper still. The disguise never lasted long: a twitch of her ears when startled, her tail slipping free when she laughed or yawned. Whispers followed her everywhere. Instead of risking a mob or execution, her parents made a desperate choice. They brought her to the one group they believed would protect her without question: The Zhentarim. Among those whispered halls, bargains were a language and survival a craft. A woman known only as Blackfeather agreed to take Luna in, on the condition that one day the child would repay what she was given. Luna grew up in back rooms and alley shadows, never fully indoors, never fully outside. She learned to move quiet as snowfall, to vanish when guards approached, and to listen for the rhythm of footsteps the way others listened to drums. By the time she was ten, she knew how to lift a purse, slip through a window, barter food, and outrun almost any grown thief. The Zhentarim gave guidance, but never without cost. When they called for errands, Luna ran them. When they demanded secrets, she found them. Their lessons sharpened her instincts faster than childhood ever could. Still, even with their help, she belonged nowhere. People avoided her in the streets. They noticed the odd bulge beneath her hood, the way her clothing never quite hid who she was, the faint swish of a tail she tried so hard to pin down. Unlike other lycanthropes, Luna couldn't disguise her nature completely, no matter how tightly she wrapped herself up. Eventually, the strain of hiding became another weight she carried. Everything changed the day she met the hounds. A pack of stray dogs roamed the city's forgotten edges, just as unwanted as she was. Luna shared scraps and warmth with them until they accepted her scent among their own. The first time they pressed against her without hesitation, she let her hood fall. She let her tail move freely. And the world didn't end. They became her constant companions, her watchful guards, and her truest family. With them, she no longer tried to fold herself into a shape that fit the city's fears. She embraced the wolf inside her, not as a curse but as her heartbeat. She didn't fear transformation. She felt right when the moonlight kissed her fur. The Zhentarim still offered help when needed, but help always came with a mission: messages to deliver, doors to unlock, items to \"recover.\" Luna never questioned it. Every task she completed taught her more about life, survival, and the shadowed roads between power and hunger. Now twelve years old, Luna walks the boundary between girl and wolf, between obedience and independence. She no longer hides what she is — not from herself, not from her pack, not from the moon. The world may not accept her, but she refuses to tuck her tail beneath her coat ever again. She has a pack. She has teeth. And she will carve out her own place in a world that tried to bury her before she could speak.",
+  "stories": [
+    {
+      "title": "Rumors in Westwood",
+      "text": "Blackfeather was the one who set Luna on the path to Westwood. One night, the Zhentarim agent slid a stack of strange notices across the table: rumors of a cult on the Mistvale Coast, ghost sightings in Serpent's Coil, even a job posting for bodyguards escorting an archaeology team to the Trove of Kings. Different stories, different places, but all traced back to a single name: Rat. \"Find them,\" Blackfeather said. \"And find out why they're stirring up trouble.\" Luna didn't argue, but the order came with a cost. The journey would take her through towns, roads, and crowded places where her hounds couldn't follow without drawing dangerous attention. For the first time since they'd found her, she left her pack behind. She followed the trail alone, the way a wolf follows a scent, each clue pulling her deeper into the wilds until the strange noises around Westwood made her hackles rise. Whatever Rat had started, it ended here. So Luna came to Westwood, not for coin, not for glory, but because Blackfeather pointed her toward a mystery, and her instincts refused to let it go."
+    }
+  ]
+}

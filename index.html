@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="D&D character codex — data-driven character sheets">
+    <title>D&amp;D Codex</title>
+    <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="#/overview">
+        <span class="brand-sigil">☾</span>
+        <span class="brand-name">D&amp;D Codex</span>
+    </a>
+    <nav class="section-nav" id="section-nav" aria-label="Character sections"></nav>
+    <div class="char-switch">
+        <label class="visually-hidden" for="char-select">Character</label>
+        <select id="char-select"></select>
+    </div>
+</header>
+
+<div class="char-banner" id="char-banner"></div>
+
+<main id="app" class="container" aria-live="polite"></main>
+
+<footer class="site-footer">
+    <small>&copy; 2026 Malinois-Void · <a href="README.md">data &amp; schema guide</a></small>
+</footer>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
