@@ -1,0 +1,9 @@
+<!-- claw-a.svg - three red curved claw scratches (48 x 44 grid).
+     Decoration only: scratches appear on the corners of cards, in a mix of the four claw
+     images so no two neighbouring cards look the same. -->
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 44'>
+    <!-- Red (#e0354d) lines, no fill, with rounded ends.
+         Each "path" is one scratch: "M" = start here, "C" = draw a smooth curve through these points.
+         Some points go slightly past the edge (-1) so the marks look like they run off the card. -->
+    <g fill='none' stroke='#e0354d' stroke-linecap='round'><path d='M6 36 C 14 25 22 12 34 1' stroke-width='3'/><path d='M18 38 C 26 28 34 16 46 6' stroke-width='3'/><path d='M2 26 C 9 18 16 8 25 -1' stroke-width='3'/></g>
+</svg>

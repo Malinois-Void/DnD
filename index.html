@@ -1,44 +1,97 @@
 <!DOCTYPE html>
+<!-- ============================================================
+     index.html - THE FRONT DOOR OF THE WEBSITE
+     This is the only page there is. Everything you see in the
+     browser (the character sheet, the tabs, the numbers) is built
+     live by the file assets/js/app.js and dropped into the empty
+     boxes you will see below.
+
+     Think of this file as an empty picture frame:
+       - the frame (header, footer) is fixed here
+       - the picture (the character) is filled in by JavaScript
+     ============================================================ -->
 <html lang="en">
+<!-- lang="en" tells browsers and screen readers the page is in English -->
 <head>
+    <!-- The HEAD holds behind-the-scenes info. None of it is shown on the page itself. -->
+
+    <!-- Lets the page use all letters/symbols (like the moon symbol and the accents) -->
     <meta charset="UTF-8">
+
+    <!-- Makes the page fit a phone screen properly instead of showing a tiny zoomed-out desktop version -->
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- A short description of the site, used by search engines -->
     <meta name="description" content="D&D character codex — data-driven character sheets">
+
+    <!-- The text shown on the browser tab. (&amp; is how you type the & symbol safely in HTML) -->
     <title>D&amp;D Codex</title>
 
     <!-- favicon: inline orchid paw, no extra file, no 404 -->
+    <!-- The favicon is the tiny icon on the browser tab. Here the picture (a purple paw print)
+         is written directly inside the link instead of being a separate image file.
+         The %3C, %23 etc. are just "safe" ways of typing the symbols < and # inside a web address. -->
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23e45cff'%3E%3Cellipse cx='16' cy='21.5' rx='7' ry='5.5'/%3E%3Cellipse cx='6.5' cy='13' rx='3' ry='4'/%3E%3Cellipse cx='12.5' cy='8.5' rx='3' ry='4.4'/%3E%3Cellipse cx='19.5' cy='8.5' rx='3' ry='4.4'/%3E%3Cellipse cx='25.5' cy='13' rx='3' ry='4'/%3E%3C/g%3E%3C/svg%3E">
 
     <!-- fonts: preconnect + stylesheet link (replaces the @import in main.css) -->
+    <!-- The two "preconnect" lines tell the browser to start contacting Google's font servers
+         early, so the handwriting-style fonts appear faster. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Downloads two fonts from Google: "Covered By Your Grace" (the scribbly handwriting
+         used for titles) and "Karla" (the normal readable text). Needs internet to work;
+         without it the page falls back to other fonts listed in main.css. -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=Karla:ital,wght@0,400;0,600;0,700;1,400&display=swap">
 
+    <!-- Loads the stylesheet = ALL the colors, spacing, fonts and layout.
+         Without this line the page would show up as plain black text on white. -->
     <link rel="stylesheet" href="assets/css/main.css">
 </head>
 <body>
+<!-- The BODY is everything you actually see on screen. -->
+
+<!-- TOP BAR: the strip across the top of the page -->
 <header class="topbar">
+    <!-- The logo/name at the top left. Clicking it jumps back to the Overview tab.
+         The "#/overview" part is how this site switches tabs without reloading the page. -->
     <a class="brand" href="#/overview">
         <span class="brand-sigil">☾</span>
         <span class="brand-name">D&amp;D Codex</span>
     </a>
+
+    <!-- EMPTY ON PURPOSE: the row of tab buttons (Overview, Stats, Spells...) for
+         computers/tablets. app.js fills it in after the page loads. -->
     <nav class="section-nav" id="section-nav" aria-label="Character sections"></nav>
+
+    <!-- The phone version of the tab buttons: a dropdown menu. The CSS file shows this
+         on small screens and hides the row of buttons above (and the other way round on big screens). -->
     <div class="section-select" id="section-select-wrap">
+        <!-- "visually-hidden" labels are invisible but read aloud by screen readers for blind users -->
         <label class="visually-hidden" for="section-select">Section</label>
         <select id="section-select"></select>
     </div>
+
+    <!-- Dropdown for choosing WHICH character to view. app.js fills the options from data/characters.json -->
     <div class="char-switch">
         <label class="visually-hidden" for="char-select">Character</label>
         <select id="char-select"></select>
     </div>
 </header>
 
+<!-- EMPTY ON PURPOSE: the big banner with the character's name and the little
+     stat boxes (AC, HP, Initiative...). app.js fills it in. -->
 <div class="char-banner" id="char-banner"></div>
 
+<!-- EMPTY ON PURPOSE: the main area. Whatever tab you pick (Stats, Spells, Equipment...)
+     gets built by app.js and placed in here. "aria-live" tells screen readers to announce
+     when the content changes. -->
 <main id="app" class="container" aria-live="polite"></main>
 
+<!-- FOOTER: the strip at the bottom of the page -->
 <footer class="site-footer">
     <small>&copy; 2026 Malinois-Void · <a href="README.md">data &amp; schema guide</a></small>
+    <!-- Links to outside websites. target="_blank" opens them in a new tab;
+         rel="noopener noreferrer" is a safety setting so the other site can't interfere with this one. -->
     <nav class="footer-links" aria-label="Reference sites">
         <a href="https://dnd5e.wikidot.com/" target="_blank" rel="noopener noreferrer">D&amp;D 5e Wikidot</a>
         <a href="https://www.dndbeyond.com/" target="_blank" rel="noopener noreferrer">D&amp;D Beyond</a>
@@ -46,6 +99,9 @@
     </nav>
 </footer>
 
+<!-- THE ENGINE: this one line starts the program (app.js), which loads the character
+     data and builds everything above. type="module" lets app.js pull in the other two
+     script files (rules.js and links.js). -->
 <script type="module" src="assets/js/app.js"></script>
 </body>
 </html>

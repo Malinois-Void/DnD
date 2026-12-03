@@ -1,0 +1,10 @@
+<!-- bloom.svg - a purple 5-petal flower, 32x32 grid.
+     Shown in place of a FILLED spell-slot circle (a slot already used). -->
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>
+    <!-- Orchid-purple fill. ONE petal (an upright oval near the top) is drawn first;
+         the four copies are the same oval turned by 72, 144, 216 and 288 degrees
+         around the centre point (16,16). 5 petals x 72 degrees = a full circle. -->
+    <g fill='#e45cff'><ellipse cx='16' cy='8' rx='4' ry='6.5'/><ellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(72 16 16)'/><ellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(144 16 16)'/><ellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(216 16 16)'/><ellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(288 16 16)'/></g>
+    <!-- The small near-white circle in the middle of the flower -->
+    <circle cx='16' cy='16' r='3.2' fill='#f7f9ff'/>
+</svg>

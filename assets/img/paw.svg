@@ -1,0 +1,6 @@
+<!-- paw.svg - a solid purple paw print, 32x32 grid.
+     Used for a USED feature charge (like Wild Shape) and as the bullet point in lists. -->
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>
+    <!-- First oval = the big pad at the bottom. The next four ovals = the four toes, left to right. -->
+    <g fill='#e45cff'><ellipse cx='16' cy='21.5' rx='7' ry='5.5'/><ellipse cx='6.5' cy='13' rx='3' ry='4'/><ellipse cx='12.5' cy='8.5' rx='3' ry='4.4'/><ellipse cx='19.5' cy='8.5' rx='3' ry='4.4'/><ellipse cx='25.5' cy='13' rx='3' ry='4'/></g>
+</svg>

@@ -1,0 +1,10 @@
+<!-- scrawl-underline.svg - a wobbly hand-drawn purple line (240 x 10 grid).
+     It is placed under every section heading, as if someone scribbled it with a pen. -->
+<!-- preserveAspectRatio='none' = "stretch me to any width", so the same line fits short
+     and long headings. -->
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 10' preserveAspectRatio='none'>
+    <!-- One wavy curve from the left edge to the right edge.
+         vector-effect='non-scaling-stroke' keeps the line the same thickness (2.5)
+         even when it gets stretched, so long headings don't get a fat line. -->
+    <path d='M2 6 C 40 2 80 9 120 5 S 200 3 238 6' fill='none' stroke='#e45cff' stroke-width='2.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/>
+</svg>

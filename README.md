@@ -10,10 +10,16 @@ assets/css/main.css         theme, layout, responsive & print styles
 assets/js/rules.js          rules engine: derived stats only
 assets/js/links.js          wikidot/dndbeyond link templates + routing tables
 assets/js/app.js            router + section renderers
-assets/img/fronds.svg       corner jungle silhouette artwork
+assets/img/                 SVG artwork: fronds (corner silhouettes), claw-a–d, paw /
+                            paw-silver / paw-ghost, bloom / bloom-ghost, bone,
+                            scrawl-underline
 data/characters.json        manifest: list of characters
 data/characters/*.json      one file per character (source of truth)
 ```
+
+## Reading the code
+
+Every source file opens with a plain-language header comment explaining its job, and the functions and style blocks inside are annotated the same way (`links.js`, `rules.js`, `app.js`, `main.css`, `index.html`). The files are meant to be read top-to-bottom without prior JavaScript or CSS knowledge — the comments explain the *why*, not just the *what*.
 
 ## Design
 
@@ -36,6 +42,7 @@ The Trackers card (Overview + Actions) shows:
 
 - **Desktop (≥ 1100px)** — the topbar displays the brand, centered pill navigation, and character switcher on a single row aligned with the `1680px` content container (`--content` in `main.css`). The character banner sits horizontally alongside the quick-stat boxes, and multi-card sections use 2- and 3-column grids (`wide-split`, `wide-split-3`) to make better use of screen width.
 - **Tablet & Mobile (≤ 720px)** — the nav collapses into a native select menu; picking a section routes the hash there, and multi-column grids stack cleanly.
+- **Print** — a dedicated print stylesheet strips the interactive and decorative layers (buttons, pips, fronds, claw marks, tape) and prints the sheet as plain ink on white.
 
 ## Leveling up a character
 

@@ -1,0 +1,5 @@
+<!-- claw-b.svg - TWO straight red scratches running from bottom-left to top-right (48 x 48 grid). -->
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'>
+    <!-- "M" = start point, "L" = draw a straight line to this point. All lines are 3 units thick. -->
+    <g fill='none' stroke='#e0354d' stroke-linecap='round' stroke-width='3'><path d='M6 40 L38 4'/><path d='M18 44 L46 12'/></g>
+</svg>

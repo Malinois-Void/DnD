@@ -1,0 +1,7 @@
+<!-- bloom-ghost.svg - the same flower as bloom.svg, but only an OUTLINE (empty).
+     Shown for spell slots that are still available. -->
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>
+    <!-- fill='none' = see-through inside; stroke = the grey-blue outline, 1.6 units thick.
+         Same 5 petals, each turned 72 degrees more than the last. -->
+    <g fill='none' stroke='#9aa2c8' stroke-width='1.6'><ellipse cx='16' cy='8' rx='4' ry='6.5'/><ellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(72 16 16)'/><ellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(144 16 16)'/><ellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(216 16 16)'/><ellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(288 16 16)'/></g>
+</svg>

@@ -1,0 +1,14 @@
+<!-- bone.svg - a white dog bone, wide and short (300 x 34 grid).
+     One bone is shown per hit point. The CSS makes bones for lost HP look faded,
+     and makes them turn red when HP is at 25% or less. -->
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 34'>
+    <!-- White fill (colour changes happen in main.css). -->
+    <g fill='#fff'>
+        <!-- Left knob of the bone: two circles stacked one above the other -->
+        <circle cx='19' cy='12' r='12'/><circle cx='19' cy='24' r='12'/>
+        <!-- Right knob: the same, on the right end -->
+        <circle cx='281' cy='12' r='12'/><circle cx='281' cy='24' r='12'/>
+        <!-- The shaft joining the two knobs: a long rectangle with rounded corners (rx='7') -->
+        <rect x='17' y='11' width='266' height='14' rx='7'/>
+    </g>
+</svg>

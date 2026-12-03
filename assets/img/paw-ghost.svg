@@ -1,0 +1,7 @@
+<!-- paw-ghost.svg - the same paw as paw.svg but only an OUTLINE (empty).
+     Shown for feature charges that are still available. Also repeated along the
+     carrying-capacity bar. -->
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>
+    <!-- fill='none' = see-through; stroke = grey-blue outline -->
+    <g fill='none' stroke='#9aa2c8' stroke-width='1.6'><ellipse cx='16' cy='21.5' rx='7' ry='5.5'/><ellipse cx='6.5' cy='13' rx='3' ry='4'/><ellipse cx='12.5' cy='8.5' rx='3' ry='4.4'/><ellipse cx='19.5' cy='8.5' rx='3' ry='4.4'/><ellipse cx='25.5' cy='13' rx='3' ry='4'/></g>
+</svg>

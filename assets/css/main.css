@@ -1,18 +1,30 @@
 /* ==========================================================
    Luna's codex: moonlit jungle, scrawled in the dark.
    Palette: midnight indigo, moon silver, one orchid glow.
+   Order: Phone-first -> Tablet -> PC + Orientation checks.
+
+   This is the paint box. Every color, texture, and shape on the
+   sheet lives here. The file is written "phone-first": the top
+   section styles the smallest screen, and each later block only
+   ADDS rules for wider screens. Nothing needs touching when new
+   data is added — new cards, chips, and tables pick up these
+   styles automatically.
    ========================================================== */
 
+/* The recipe box: every color, font, texture, and shape is mixed
+   once here and given a name (--night, --accent...). The rest of
+   the file only ever uses the names, so a whole palette change is
+   an edit to this one block. (Custom properties = fill-in slots.) */
 :root {
     --night: #090b22;
     --night-2: #0f1236;
-    --panel: rgba(17, 21, 58, 0.9);
-    --panel-2: rgba(26, 31, 80, 0.92);
-    --soft: rgba(12, 14, 44, 0.78);
-    --line: rgba(176, 186, 228, 0.3);
+    --panel: rgba(17, 21, 58, 0.92);
+    --panel-2: rgba(26, 31, 80, 0.94);
+    --soft: rgba(12, 14, 44, 0.82);
+    --line: rgba(176, 186, 228, 0.32);
     --text: #e4e8f5;
     --silver: #d3d9ec;
-    --muted: #9aa2c8;
+    --muted: #a6aed0;
     --accent: #e45cff;          /* orchid: the only neon */
     --accent-soft: rgba(228, 92, 255, 0.14);
     --accent-glow: rgba(228, 92, 255, 0.55);
@@ -22,44 +34,63 @@
     --hand: "Covered By Your Grace", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
     --body: "Karla", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 
-    /* hand-cut corners */
+    /* hand-cut corners: lopsided border-radius shapes so no box
+       looks machine-stamped. Each element rotates through them. */
     --wobble-a: 14px 5px 16px 6px / 7px 15px 5px 13px;
     --wobble-b: 6px 16px 7px 14px / 14px 6px 15px 5px;
     --wobble-c: 11px 8px 5px 17px / 6px 14px 12px 8px;
     --wobble-pill: 22px 7px 20px 8px / 9px 20px 7px 22px;
-    --scrawl-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C 40 2 80 9 120 5 S 200 3 238 6' fill='none' stroke='%23e45cff' stroke-width='2.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    --scrawl-underline: url("../img/scrawl-underline.svg");
 
-    /* inline SVG artwork */
-    --paw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23e45cff'%3E%3Cellipse cx='16' cy='21.5' rx='7' ry='5.5'/%3E%3Cellipse cx='6.5' cy='13' rx='3' ry='4'/%3E%3Cellipse cx='12.5' cy='8.5' rx='3' ry='4.4'/%3E%3Cellipse cx='19.5' cy='8.5' rx='3' ry='4.4'/%3E%3Cellipse cx='25.5' cy='13' rx='3' ry='4'/%3E%3C/g%3E%3C/svg%3E");
-    --paw-silver: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23d3d9ec'%3E%3Cellipse cx='16' cy='21.5' rx='7' ry='5.5'/%3E%3Cellipse cx='6.5' cy='13' rx='3' ry='4'/%3E%3Cellipse cx='12.5' cy='8.5' rx='3' ry='4.4'/%3E%3Cellipse cx='19.5' cy='8.5' rx='3' ry='4.4'/%3E%3Cellipse cx='25.5' cy='13' rx='3' ry='4'/%3E%3C/g%3E%3C/svg%3E");
-    --paw-ghost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%239aa2c8' stroke-width='1.6'%3E%3Cellipse cx='16' cy='21.5' rx='7' ry='5.5'/%3E%3Cellipse cx='6.5' cy='13' rx='3' ry='4'/%3E%3Cellipse cx='12.5' cy='8.5' rx='3' ry='4.4'/%3E%3Cellipse cx='19.5' cy='8.5' rx='3' ry='4.4'/%3E%3Cellipse cx='25.5' cy='13' rx='3' ry='4'/%3E%3C/g%3E%3C/svg%3E");
-    --bloom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23e45cff'%3E%3Cellipse cx='16' cy='8' rx='4' ry='6.5'/%3E%3Cellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(72 16 16)'/%3E%3Cellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(144 16 16)'/%3E%3Cellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(216 16 16)'/%3E%3Cellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(288 16 16)'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%23f7f9ff'/%3E%3C/svg%3E");
-    --bloom-ghost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%239aa2c8' stroke-width='1.6'%3E%3Cellipse cx='16' cy='8' rx='4' ry='6.5'/%3E%3Cellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(72 16 16)'/%3E%3Cellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(144 16 16)'/%3E%3Cellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(216 16 16)'/%3E%3Cellipse cx='16' cy='8' rx='4' ry='6.5' transform='rotate(288 16 16)'/%3E%3C/g%3E%3C/svg%3E");
-    --claw-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 44'%3E%3Cg fill='none' stroke='%23e0354d' stroke-linecap='round'%3E%3Cpath d='M6 36 C 14 25 22 12 34 1' stroke-width='3'/%3E%3Cpath d='M18 38 C 26 28 34 16 46 6' stroke-width='3'/%3E%3Cpath d='M2 26 C 9 18 16 8 25 -1' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E");
-    --claw-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23e0354d' stroke-linecap='round' stroke-width='3'%3E%3Cpath d='M6 40 L38 4'/%3E%3Cpath d='M18 44 L46 12'/%3E%3C/g%3E%3C/svg%3E");
-    --claw-c: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23e0354d' stroke-linecap='round' stroke-width='3'%3E%3Cpath d='M6 8 L42 44'/%3E%3Cpath d='M18 2 L46 30'/%3E%3C/g%3E%3C/svg%3E");
-    --claw-d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23e0354d' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M7 50 C18 30 26 18 50 2'/%3E%3Cpath d='M18 53 C30 33 38 21 55 8'/%3E%3Cpath d='M2 36 C13 23 20 14 34 0'/%3E%3C/g%3E%3C/svg%3E");
-    --bone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 34'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='19' cy='12' r='12'/%3E%3Ccircle cx='19' cy='24' r='12'/%3E%3Ccircle cx='281' cy='12' r='12'/%3E%3Ccircle cx='281' cy='24' r='12'/%3E%3Crect x='17' y='11' width='266' height='14' rx='7'/%3E%3C/g%3E%3C/svg%3E");
+    /* external SVG artwork, loaded once here as variables */
+    --paw: url("../img/paw.svg");
+    --paw-silver: url("../img/paw-silver.svg");
+    --paw-ghost: url("../img/paw-ghost.svg");
+    --bloom: url("../img/bloom.svg");
+    --bloom-ghost: url("../img/bloom-ghost.svg");
+    --claw-a: url("../img/claw-a.svg");
+    --claw-b: url("../img/claw-b.svg");
+    --claw-c: url("../img/claw-c.svg");
+    --claw-d: url("../img/claw-d.svg");
+    --bone: url("../img/bone.svg");
 }
 
-* { box-sizing: border-box; }
+/* ==========================================================
+   1. PHONE BASE (0px+) — single column, zero horizontal swipe,
+      readable sizes without pinch-zoom or input auto-zoom.
+   ========================================================== */
 
-html { scroll-behavior: smooth; }
+/* box-sizing: padding counts as part of an element's stated size,
+   so nothing overflows by surprise. Applies to everything. */
+*, *::before, *::after { box-sizing: border-box; }
 
+html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+}
+
+/* people who turn off animations get no smooth scrolling either */
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
 }
 
+/* the night sky: layered tiny "stars" (small radial gradients) over
+   two big soft glows and a vertical midnight fade. dvh = the full
+   visible screen height on phones, even with browser bars. */
 body {
     margin: 0;
-    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
     display: flex;
     flex-direction: column;
     color: var(--text);
     font-family: var(--body);
+    font-size: 1rem;
     line-height: 1.55;
     background:
-        /* stars and fireflies */
             radial-gradient(circle 2px at 7% 9%, rgba(211, 217, 236, 0.9), transparent),
             radial-gradient(circle 1.5px at 23% 5%, rgba(211, 217, 236, 0.7), transparent),
             radial-gradient(circle 2px at 41% 14%, rgba(211, 217, 236, 0.8), transparent),
@@ -70,22 +101,26 @@ body {
             radial-gradient(circle 3px at 6% 71%, rgba(228, 92, 255, 0.7), transparent),
             radial-gradient(circle 2px at 96% 83%, rgba(211, 217, 236, 0.7), transparent),
             radial-gradient(circle 2px at 12% 91%, rgba(211, 217, 236, 0.6), transparent),
-                /* night sky */
             radial-gradient(900px 520px at 85% 0%, rgba(86, 92, 200, 0.28), transparent 65%),
             radial-gradient(1000px 500px at 0% 100%, rgba(228, 92, 255, 0.07), transparent 60%),
             linear-gradient(180deg, #0a0c2a 0%, #0b0d28 55%, #090b1e 100%);
 }
 
-body > main { flex: 1 0 auto; }
+/* stretch the content area to push the footer to the bottom,
+   even on short pages */
+body > main { flex: 1 0 auto; width: 100%; max-width: 100%; }
 
+/* links glow faintly on hover, like catching moonlight */
 a { color: var(--accent); text-underline-offset: 3px; }
 a:hover { text-shadow: 0 0 10px var(--accent-glow); }
 
+/* keyboard users get a clearly dashed outline; mouse users don't */
 :focus-visible {
     outline: 2px dashed var(--silver);
     outline-offset: 3px;
 }
 
+/* for labels that screen readers should read but eyes never see */
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -95,16 +130,17 @@ a:hover { text-shadow: 0 0 10px var(--accent-glow); }
     white-space: nowrap;
 }
 
-/* ---------- jungle silhouettes ---------- */
+/* jungle silhouettes: frond artwork pinned to both bottom corners,
+   behind everything (z-index -1) and ignoring clicks */
 body::after,
 html::before {
     content: "";
     position: fixed;
     bottom: 0;
-    width: clamp(170px, 28vw, 420px);
-    height: min(62vh, 560px);
+    width: clamp(130px, 36vw, 420px);
+    height: min(45vh, 560px);
     background: url('../img/fronds.svg') left bottom / contain no-repeat;
-    opacity: 0.7;
+    opacity: 0.42;
     z-index: -1;
     pointer-events: none;
 }
@@ -112,29 +148,28 @@ html::before {
 body::after { left: 0; }
 html::before { right: 0; transform: scaleX(-1); }
 
-/* ---------- top bar ---------- */
+/* top bar on phone: non-sticky to save vertical screen real estate */
 .topbar {
     display: flex;
     align-items: center;
-    gap: 0.85rem;
+    gap: 0.5rem 0.65rem;
     flex-wrap: wrap;
-    padding: 0.5rem calc(max((100% - var(--content)) / 2, 0px) + 1.5rem);
-    background: rgba(9, 11, 34, 0.92);
+    width: 100%;
+    padding: 0.55rem 0.85rem;
+    background: rgba(9, 11, 34, 0.94);
     border-bottom: 2px dashed var(--line);
-    position: sticky;
-    top: 0;
     z-index: 20;
-    backdrop-filter: blur(6px);
 }
 
+/* the site name, in the scrawled handwriting font */
 .brand {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.4rem;
     text-decoration: none;
     color: var(--silver);
     font-family: var(--hand);
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     line-height: 1;
     white-space: nowrap;
 }
@@ -143,78 +178,65 @@ html::before { right: 0; transform: scaleX(-1); }
 
 .brand-sigil {
     color: var(--silver);
-    font-size: 1.45rem;
+    font-size: 1.35rem;
     text-shadow: 0 0 12px rgba(211, 217, 236, 0.8);
 }
 
-.section-nav {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.25rem 0.35rem;
-    flex: 1 1 100%;
-    order: 3;
+/* phones use a dropdown for tabs instead of the pill row */
+.section-nav { display: none; }
+
+.section-select {
+    display: block;
+    flex: 1 1 140px;
     min-width: 0;
+    order: 2;
 }
 
-.section-nav a {
-    padding: 0.15rem 0.7rem 0.2rem;
-    border-radius: var(--wobble-pill);
-    text-decoration: none;
-    color: var(--muted);
-    font-family: var(--hand);
-    font-size: 1.15rem;
-    line-height: 1.3;
-    border: 2px solid transparent;
-    white-space: nowrap;
+.char-switch {
+    flex: 0 0 auto;
+    max-width: 100%;
+    order: 3;
 }
 
-.section-nav a:nth-child(even) { border-radius: var(--wobble-b); }
-.section-nav a:hover { color: var(--silver); border-color: var(--line); text-shadow: none; }
-
-.section-nav a.active {
-    color: #fff;
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    box-shadow: 0 0 14px var(--accent-glow);
-    text-shadow: 0 0 8px var(--accent-glow);
-}
-
-.section-select { display: none; flex: 1; }
-
+/* >= 16px font-size on controls prevents mobile browser zoom-on-focus */
 .section-select select,
 .char-switch select {
+    max-width: 100%;
+    min-height: 40px;
     background: var(--night-2);
     color: var(--silver);
     border: 2px solid var(--line);
     border-radius: var(--wobble-a);
-    padding: 0.25rem 0.6rem;
-    font-family: var(--hand);
-    font-size: 1.1rem;
+    padding: 0.3rem 0.6rem;
+    font-family: var(--body);
+    font-size: 1rem;
 }
 
 .section-select select { width: 100%; }
 
-/* ---------- character banner ---------- */
+/* character banner on phone */
 .char-banner {
+    width: 100%;
     max-width: var(--content);
-    margin: 1rem auto 0;
-    padding: 0 1.5rem;
+    margin: 0.85rem auto 0;
+    padding: 0 0.85rem;
 }
 
 .banner-card {
     position: relative;
     isolation: isolate;
-    padding: 0.5rem 0.2rem 0.2rem;
+    padding: 0.35rem 0.1rem 0.25rem;
 }
 
+/* a faint full moon painted behind the name, made only of stacked
+   radial gradients and craters (no image file needed) */
 .banner-card::before {
     content: "";
     position: absolute;
     z-index: -1;
-    top: -12px;
-    right: 1%;
-    width: clamp(95px, 12vw, 145px);
+    top: -6px;
+    right: 0;
+    width: 96px;
     aspect-ratio: 1;
     border-radius: 50%;
     background:
@@ -222,113 +244,127 @@ html::before { right: 0; transform: scaleX(-1); }
             radial-gradient(circle at 36% 62%, rgba(110, 120, 165, 0.38) 0 11%, transparent 12%),
             radial-gradient(circle at 70% 72%, rgba(110, 120, 165, 0.3) 0 5%, transparent 6%),
             radial-gradient(circle at 30% 28%, #f7f9ff 0, #d9dff0 55%, #a9b3d4 100%);
-    box-shadow:
-            0 0 36px 6px rgba(211, 217, 236, 0.3),
-            0 0 140px 50px rgba(122, 132, 255, 0.2);
-    opacity: 0.92;
+    box-shadow: 0 0 28px 4px rgba(211, 217, 236, 0.25);
+    opacity: 0.26;
 }
 
+/* the character name: huge handwriting with an orchid glow,
+   tilted ever so slightly like it was scrawled by hand */
 .banner-card h1 {
-    margin: 0 0 0.2rem;
-    max-width: 78%;
+    margin: 0 0 0.25rem;
+    max-width: 100%;
     font-family: var(--hand);
     font-weight: 400;
-    font-size: clamp(2.3rem, 5vw, 3.6rem);
-    line-height: 1;
+    font-size: clamp(2.1rem, 8.5vw, 3.6rem);
+    line-height: 1.05;
     color: #fdf2ff;
-    text-shadow: 0 0 6px var(--accent-glow), 0 0 26px var(--accent-glow);
-    transform: rotate(-1.1deg);
+    text-shadow: 0 0 6px var(--accent-glow), 0 0 22px var(--accent-glow);
+    transform: rotate(-0.8deg);
     transform-origin: left center;
 }
 
 .banner-sub {
-    margin: 0 0 1rem;
-    max-width: 75%;
+    margin: 0 0 0.9rem;
+    max-width: 100%;
+    font-size: 0.92rem;
     color: var(--muted);
 }
 
+/* the AC / HP / Initiative tiles: as many per row as fit */
 .quick-stats {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.6rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 0.55rem;
+    width: 100%;
 }
 
 .quick-stat {
-    flex: 0 1 106px;
-    min-width: 86px;
+    min-width: 0;
     background: var(--soft);
     border: 2px solid var(--line);
-    border-radius: 28px 10px 24px 9px / 11px 24px 9px 28px;
-    padding: 0.3rem 0.55rem 0.4rem;
+    border-radius: 24px 10px 22px 9px / 11px 22px 9px 24px;
+    padding: 0.35rem 0.45rem 0.45rem;
     text-align: center;
 }
 
-.quick-stat:nth-child(odd) { transform: rotate(-1.2deg); }
-.quick-stat:nth-child(even) { transform: rotate(1deg) translateY(2px); border-radius: 10px 26px 9px 24px / 24px 9px 28px 11px; }
-
 .quick-stat .value {
     font-family: var(--hand);
-    font-size: 1.75rem;
-    line-height: 1.1;
+    font-size: 1.65rem;
+    line-height: 1.15;
     color: var(--silver);
 }
 
 .quick-stat .label {
     font-family: var(--hand);
     font-size: 0.95rem;
-    line-height: 1.1;
+    line-height: 1.15;
     color: var(--muted);
 }
 
-/* ---------- layout ---------- */
+/* layout container */
 .container {
+    width: 100%;
     max-width: var(--content);
     margin: 0 auto;
-    padding: 1rem 1.5rem 2.5rem;
+    padding: 0.85rem 0.85rem 2.2rem;
 }
 
+/* section headings: handwriting + a scrawled underline image and a
+   small paw stamp, both tilted like they were drawn freehand */
 h2.section-title {
     width: fit-content;
     max-width: 100%;
-    margin: 1.4rem 0 0.7rem;
-    padding: 0 2.2rem 0.45rem 0.1rem;
+    margin: 1.3rem 0 0.65rem;
+    padding: 0 2rem 0.45rem 0.1rem;
     font-family: var(--hand);
     font-weight: 400;
-    font-size: 1.95rem;
+    font-size: 1.85rem;
     line-height: 1.1;
     color: var(--silver);
     background: var(--scrawl-underline) left bottom / 100% 10px no-repeat;
-    transform: rotate(-0.8deg);
+    transform: rotate(-0.6deg);
     transform-origin: left center;
 }
 
-h2.section-title:first-child { margin-top: 0.2rem; }
+h2.section-title:first-child { margin-top: 0.15rem; }
 
 h2.section-title::after {
     content: "";
     display: inline-block;
-    width: 1.2rem;
-    height: 1.2rem;
-    margin-left: 0.5rem;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-left: 0.45rem;
     background: var(--paw-silver) center / contain no-repeat;
     opacity: 0.55;
     transform: rotate(16deg) translateY(0.15rem);
 }
 
-.grid { display: grid; gap: 1rem; align-items: start; }
-.grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-.grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+/* the three column layouts all start as one column on phones */
+.grid,
+.wide-split,
+.wide-split-3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: start;
+    width: 100%;
+}
 
-.section-block { min-width: 0; }
+.section-block { width: 100%; min-width: 0; }
 
+/* the standard card: dark panel, wobbly hand-cut corners, and a
+   hard offset shadow that looks like a second sheet of paper
+   underneath. The nth-child rules rotate through the three corner
+   shapes so neighboring cards never look identical. */
 .card {
     position: relative;
+    width: 100%;
+    max-width: 100%;
     background: var(--panel);
     border: 2px solid var(--line);
     border-radius: var(--wobble-a);
     box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.4);
-    padding: 0.95rem 1.2rem 1.05rem;
+    padding: 0.9rem 1rem 1rem;
 }
 
 .card:nth-child(3n + 2) { border-radius: var(--wobble-b); }
@@ -338,26 +374,28 @@ h2.section-title::after {
     margin: 0 0 0.45rem;
     font-family: var(--hand);
     font-weight: 400;
-    font-size: 1.45rem;
+    font-size: 1.4rem;
     line-height: 1.15;
     color: var(--silver);
 }
 
-/* ---------- bleeding claw scratches on cards ---------- */
+/* bleeding claw scratches on cards: every card gets one of four claw
+   marks, pinned to a different corner and angle in turn, plus a rare
+   ghost paw print instead (every 7th card) for variety */
 .card::after {
     content: "";
     position: absolute;
-    width: 54px;
-    height: 54px;
+    width: 48px;
+    height: 48px;
     pointer-events: none;
-    opacity: 0.75;
+    opacity: 0.72;
     filter: drop-shadow(0 0 5px rgba(224, 53, 77, 0.45));
 }
 
 .card:nth-child(4n+1)::after { top: 8px; right: 8px; }
 .card:nth-child(4n+2)::after { bottom: 8px; left: 8px; }
-.card:nth-child(4n+3)::after { top: 35%; right: -6px; }
-.card:nth-child(4n)::after { bottom: 35%; left: -6px; }
+.card:nth-child(4n+3)::after { top: 35%; right: -4px; }
+.card:nth-child(4n)::after { bottom: 35%; left: -4px; }
 
 .card:nth-child(5n+1)::after { background: var(--claw-a) center/contain no-repeat; transform: rotate(-8deg); }
 .card:nth-child(5n+2)::after { background: var(--claw-b) center/contain no-repeat; transform: rotate(12deg); }
@@ -371,36 +409,35 @@ h2.section-title::after {
     filter: none;
 }
 
-/* ---------- ability scores ---------- */
+/* ability scores on phone: 2 columns so all 6 fit comfortably without horizontal scroll */
 .abilities {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-    gap: 0.85rem;
-    padding-bottom: 0.4rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-bottom: 0.25rem;
 }
 
 .ability {
+    min-width: 0;
     background: var(--panel);
     border: 2px solid var(--line);
-    border-radius: 24px 9px 22px 8px / 9px 22px 8px 24px;
+    border-radius: 22px 9px 20px 8px / 9px 20px 8px 22px;
     text-align: center;
-    padding: 0.5rem 0.45rem 0.75rem;
+    padding: 0.5rem 0.4rem 0.7rem;
     box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.4);
 }
 
-.ability:nth-child(odd) { transform: rotate(-1.3deg); }
-.ability:nth-child(even) { transform: rotate(1.1deg) translateY(5px); border-radius: 9px 22px 8px 24px / 22px 8px 24px 9px; }
-
 .ability .name { font-family: var(--hand); font-size: 1.1rem; color: var(--muted); line-height: 1.2; }
-.ability .score { font-family: var(--hand); font-size: 2.75rem; line-height: 1.05; color: var(--silver); }
+.ability .score { font-family: var(--hand); font-size: 2.5rem; line-height: 1.05; color: var(--silver); }
 
+/* the modifier badge: an oval ring outlined in glowing orchid */
 .ability .mod {
     display: inline-block;
     min-width: 2.5rem;
     margin-top: 0.1rem;
     padding: 0.05rem 0.45rem 0.12rem;
     font-family: var(--hand);
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     line-height: 1.2;
     color: #fff;
     border: 2px solid var(--accent);
@@ -409,54 +446,55 @@ h2.section-title::after {
     box-shadow: 0 0 12px var(--accent-soft), inset 0 0 10px var(--accent-soft);
 }
 
-/* ---------- tables ---------- */
-table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+/* tables: contained in .table-wrap so wide tables scroll inside the card rather than pushing the page */
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 
-th, td { text-align: left; padding: 0.4rem 0.55rem; border-bottom: 1px dashed var(--line); }
+th, td { text-align: left; padding: 0.42rem 0.45rem; border-bottom: 1px dashed var(--line); }
 
 th {
     font-family: var(--hand);
     font-weight: 400;
-    font-size: 1.12rem;
+    font-size: 1.1rem;
     line-height: 1.2;
     color: var(--muted);
     border-bottom: 2px dashed rgba(228, 92, 255, 0.55);
 }
 
+/* rows light up in faint orchid as you sweep over them */
 tbody tr:hover { background: var(--accent-soft); }
 
-.table-wrap { overflow-x: auto; }
+.table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .center { text-align: center; }
 
 .dot { color: var(--accent); font-weight: 700; text-shadow: 0 0 8px var(--accent-glow); }
 .dim { color: var(--muted); }
 
-/* ---------- chips & pips ---------- */
+/* chips & pips */
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; }
 
 .chip {
+    max-width: 100%;
     background: var(--soft);
     border: 2px solid var(--line);
     border-radius: var(--wobble-pill);
-    padding: 0.1rem 0.8rem 0.18rem;
+    padding: 0.15rem 0.8rem 0.2rem;
     font-family: var(--hand);
-    font-size: 1.1rem;
-    line-height: 1.4;
+    font-size: 1.08rem;
+    line-height: 1.35;
     color: var(--text);
 }
 
-.chip:nth-child(even) { border-radius: var(--wobble-b); transform: rotate(0.8deg); }
-.chip:nth-child(odd) { transform: rotate(-0.7deg); }
-
+/* link chips light up when hovered; plain text chips don't */
 a.chip { text-decoration: none; color: var(--silver); }
 a.chip:hover { border-color: var(--accent); color: #fff; text-shadow: 0 0 8px var(--accent-glow); }
 
 .pips { display: inline-flex; gap: 0.4rem; vertical-align: middle; flex-wrap: wrap; }
 
+/* the default pip: a plain wobbly circle that fills orchid when used */
 .pip {
     position: relative;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
     border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
     border: 2px solid var(--line);
     background: transparent;
@@ -468,6 +506,8 @@ a.chip:hover { border-color: var(--accent); color: #fff; text-shadow: 0 0 8px va
 .pip.used { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 10px var(--accent-soft); }
 .pip.used::after { content: none; }
 
+/* themed pips swap the circle for artwork: paw prints for class
+   resources, moon-flowers for spell slots. "ghost" = empty pip. */
 .pips.paw .pip, .pip.paw { border-color: transparent; background: var(--paw-ghost) center / contain no-repeat; box-shadow: none; }
 .pips.paw .pip:hover, .pip.paw:hover { box-shadow: 0 0 12px var(--accent-glow); border-radius: 50%; }
 .pips.paw .pip.used, .pip.paw.used { background: var(--paw) center / contain no-repeat; box-shadow: 0 0 10px var(--accent-soft); }
@@ -476,28 +516,31 @@ a.chip:hover { border-color: var(--accent); color: #fff; text-shadow: 0 0 8px va
 .pips.bloom .pip:hover, .pip.bloom:hover { box-shadow: 0 0 12px var(--accent-glow); }
 .pips.bloom .pip.used, .pip.bloom.used { background: var(--bloom) center / contain no-repeat; box-shadow: 0 0 10px var(--accent-soft); }
 
-.tracker-row { display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; padding: 0.35rem 0; flex-wrap: wrap; }
+.tracker-row { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; padding: 0.35rem 0; flex-wrap: wrap; }
 
 button.reset {
+    min-height: 36px;
     background: none;
     border: 2px dashed var(--line);
     color: var(--muted);
     border-radius: var(--wobble-pill);
-    padding: 0.05rem 0.75rem 0.12rem;
+    padding: 0.15rem 0.8rem;
     font-family: var(--hand);
-    font-size: 1.02rem;
+    font-size: 1.05rem;
     cursor: pointer;
 }
 
 button.reset:hover { color: var(--silver); border-color: var(--accent); }
 
-/* ---------- hit points ---------- */
+/* hit points */
 .hp-tracker { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.35rem 0; }
+
+/* one little bone per hit point, as many per row as fit */
 .hp-bones {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(26px, 1fr));
     gap: 4px;
-    margin-top: 0.5rem;
+    margin-top: 0.45rem;
 }
 
 .hp-bone {
@@ -508,6 +551,8 @@ button.reset:hover { color: var(--silver); border-color: var(--accent); }
     transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
+/* spent HP still shows as a glowing bone; the "low" tint kicks in
+   when the character is bloodied */
 .hp-bone.filled {
     opacity: 1;
     filter: drop-shadow(0 0 5px rgba(211, 217, 236, 0.6));
@@ -520,17 +565,17 @@ button.reset:hover { color: var(--silver); border-color: var(--accent); }
 .hp-bone:hover { transform: scale(1.1); }
 
 .hp-controls { display: inline-flex; align-items: center; gap: 0.5rem; }
-.hp-value { font-family: var(--hand); font-size: 1.45rem; color: var(--silver); min-width: 6ch; text-align: center; }
+.hp-value { font-family: var(--hand); font-size: 1.4rem; color: var(--silver); min-width: 6ch; text-align: center; }
 
 button.step {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 2.1rem;
+    height: 2.1rem;
     border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
     background: none;
     border: 2px solid var(--line);
     color: var(--silver);
     font-family: var(--hand);
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     line-height: 1;
     cursor: pointer;
     padding: 0;
@@ -538,29 +583,29 @@ button.step {
 
 button.step:hover { border-color: var(--accent); box-shadow: 0 0 10px var(--accent-soft); }
 
-/* ---------- misc ---------- */
-.prose { max-width: 75ch; }
+/* prose, lists & definition tables */
+.prose { width: 100%; max-width: 100%; }
 .prose p { white-space: pre-line; line-height: 1.65; }
 
-.prose ul { list-style: none; margin: 0.4rem 0; padding-left: 1.7rem; }
+/* list bullets are tiny paw prints instead of dots */
+.prose ul { list-style: none; margin: 0.4rem 0; padding-left: 1.65rem; }
 .prose ul li { position: relative; margin-bottom: 0.3rem; }
 .prose ul li::before {
     content: "";
     position: absolute;
-    left: -1.55rem;
+    left: -1.5rem;
     top: 0.32em;
     width: 1.05rem;
     height: 1.05rem;
     background: var(--paw) center / contain no-repeat;
     opacity: 0.8;
 }
-.prose ul li:nth-child(odd)::before { transform: rotate(-14deg); }
-.prose ul li:nth-child(even)::before { transform: rotate(11deg) scale(0.9); }
 
-dl.defs { display: grid; grid-template-columns: max-content 1fr; gap: 0.28rem 1rem; margin: 0; }
-dl.defs dt { font-family: var(--hand); font-size: 1.12rem; line-height: 1.45; color: var(--muted); }
-dl.defs dd { margin: 0; }
+dl.defs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.15rem 0.9rem; margin: 0; }
+dl.defs dt { font-family: var(--hand); font-size: 1.12rem; line-height: 1.4; color: var(--muted); }
+dl.defs dd { margin: 0 0 0.35rem; }
 
+/* fold-out feature panels; the opened title glows orchid */
 details.feature {
     border: 2px solid var(--line);
     border-radius: var(--wobble-c);
@@ -568,23 +613,22 @@ details.feature {
     background: var(--soft);
 }
 
-details.feature:nth-of-type(even) { border-radius: var(--wobble-a); }
-
 details.feature summary {
     cursor: pointer;
-    padding: 0.32rem 0.85rem;
+    padding: 0.45rem 0.8rem;
     font-family: var(--hand);
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     line-height: 1.35;
 }
 
 details.feature[open] summary { border-bottom: 2px dashed var(--line); color: var(--accent); text-shadow: 0 0 10px var(--accent-soft); }
-details.feature .body { padding: 0.55rem 0.85rem 0.75rem; }
+details.feature .body { padding: 0.55rem 0.8rem 0.75rem; }
 details.feature .ref { color: var(--muted); font-family: var(--body); font-size: 0.82rem; margin-left: 0.4rem; }
 
 .warn { color: var(--danger); font-weight: 600; }
 
-/* ---------- generic meter ---------- */
+/* meter: the carrying-capacity bar, paw prints marching along a
+   wobbly capsule. ".over" repaints it in danger red. */
 .meter {
     height: 0.85rem;
     background: var(--soft);
@@ -605,103 +649,91 @@ details.feature .ref { color: var(--muted); font-family: var(--body); font-size:
     box-shadow: 0 0 12px rgba(255, 122, 138, 0.5);
 }
 
-/* ---------- stolen notebook pages (Appearance, Backstory & Stories) ---------- */
+/* stolen notebook pages (single column, multiple claw marks):
+   the appearance/backstory/stories cards are dressed as torn-out
+   lined paper — punched holes on the left, a purple margin line,
+   ruled lines, extra claw marks, and dark ink instead of silver */
 .card.notebook {
     --ink: #37324b;
     --paper: #e9e4f6;
 
-    padding: 1.5rem 2.2rem 2rem 3.5rem;
+    width: 100%;
+    max-width: 100%;
+    padding: 1.25rem 1.15rem 1.65rem 2.6rem;
     color: var(--ink);
     border: none;
     background:
-        /* extra bleeding claw marks across large notebook pages */
-            var(--claw-b) 94% 88% / 64px 64px no-repeat,
-            var(--claw-d) 48% 6% / 58px 58px no-repeat,
-            var(--claw-c) 6% 84% / 56px 56px no-repeat,
-                /* punched holes down the left edge */
-            radial-gradient(circle 5px at 11px 14%, var(--night) 4.4px, transparent 5px),
-            radial-gradient(circle 5px at 11px 50%, var(--night) 4.4px, transparent 5px),
-            radial-gradient(circle 5px at 11px 86%, var(--night) 4.4px, transparent 5px),
-                /* margin line */
-            linear-gradient(90deg, transparent 0 2.9rem, rgba(228, 92, 255, 0.35) 2.9rem calc(2.9rem + 1.5px), transparent calc(2.9rem + 1.5px)),
-                /* ruled lines */
+            var(--claw-b) 95% 88% / 52px 52px no-repeat,
+            var(--claw-d) 52% 6% / 50px 50px no-repeat,
+            var(--claw-c) 8% 85% / 48px 48px no-repeat,
+            radial-gradient(circle 4.5px at 9px 14%, var(--night) 4px, transparent 4.5px),
+            radial-gradient(circle 4.5px at 9px 50%, var(--night) 4px, transparent 4.5px),
+            radial-gradient(circle 4.5px at 9px 86%, var(--night) 4px, transparent 4.5px),
+            linear-gradient(90deg, transparent 0 2.15rem, rgba(228, 92, 255, 0.35) 2.15rem calc(2.15rem + 1.5px), transparent calc(2.15rem + 1.5px)),
             repeating-linear-gradient(180deg, transparent 0 1.72rem, rgba(96, 112, 178, 0.3) 1.72rem calc(1.72rem + 1px)),
             linear-gradient(165deg, #f1edfc 0%, var(--paper) 55%, #d8d1ec 100%);
-    box-shadow: 4px 6px 0 rgba(0, 0, 0, 0.45);
-    clip-path: polygon(0 7px, 4% 2px, 9% 8px, 15% 1px, 22% 6px, 30% 0, 38% 5px, 47% 1px, 56% 7px, 64% 2px, 73% 8px, 82% 1px, 90% 5px, 100% 2px, 100% calc(100% - 4px), 95% 100%, 88% calc(100% - 3px), 78% 100%, 66% calc(100% - 4px), 54% 100%, 42% calc(100% - 2px), 30% 100%, 18% calc(100% - 4px), 8% 100%, 0 calc(100% - 3px));
-    transform: rotate(-0.5deg);
-    margin-bottom: 1.2rem;
+    box-shadow: 3px 5px 0 rgba(0, 0, 0, 0.45);
+    margin-bottom: 1rem;
 }
 
-.card.notebook:nth-child(even) { transform: rotate(0.45deg); }
-
-/* washi tape holding the page down */
+/* a strip of "tape" holding the page up, tilted like it was slapped on */
 .card.notebook::before {
     content: "";
     position: absolute;
-    top: -11px;
-    left: 16%;
-    width: 96px;
-    height: 24px;
-    background: rgba(211, 217, 236, 0.22);
-    border: 1px dashed rgba(255, 255, 255, 0.3);
-    transform: rotate(-3.5deg);
+    top: -10px;
+    left: 14%;
+    width: 76px;
+    height: 20px;
+    background: rgba(211, 217, 236, 0.24);
+    border: 1px dashed rgba(255, 255, 255, 0.32);
+    transform: rotate(-3deg);
     pointer-events: none;
     z-index: 1;
 }
 
-/* top-right deep claw gouge */
 .card.notebook::after {
     content: "";
-    top: 12px;
-    right: 16px;
-    width: 68px;
-    height: 60px;
+    top: 10px;
+    right: 10px;
+    width: 54px;
+    height: 48px;
     background: var(--claw-a) center/contain no-repeat;
-    opacity: 0.82;
+    opacity: 0.8;
     filter: drop-shadow(0 0 4px rgba(224, 53, 77, 0.5));
 }
 
-.card.notebook:nth-child(even)::after {
-    top: 14px;
-    right: 22px;
-    bottom: auto;
-    left: auto;
-    background: var(--claw-d) center/contain no-repeat;
-    transform: scaleX(-1) rotate(6deg);
-}
-
-/* additional claw marks inside the notebook prose area */
 .card.notebook .prose {
     position: relative;
     max-width: none;
-    column-count: 1 !important;
+    column-count: 1;
 }
 
+/* extra claw rakes over the writing itself */
 .card.notebook .prose::before {
     content: "";
     position: absolute;
     top: 12%;
-    left: -28px;
-    width: 66px;
-    height: 66px;
+    left: -20px;
+    width: 52px;
+    height: 52px;
     background: var(--claw-a) center/contain no-repeat;
-    opacity: 0.42;
+    opacity: 0.38;
     pointer-events: none;
 }
 
 .card.notebook .prose::after {
     content: "";
     position: absolute;
-    bottom: 18%;
-    right: -12px;
-    width: 72px;
-    height: 72px;
+    bottom: 16%;
+    right: -6px;
+    width: 58px;
+    height: 58px;
     background: var(--claw-c) center/contain no-repeat;
-    opacity: 0.45;
+    opacity: 0.42;
     pointer-events: none;
 }
 
+/* the notebook page is light, so ink colors are swapped out here */
 .card.notebook h3 { color: var(--ink); }
 .card.notebook .prose, .card.notebook .prose p, .card.notebook dd { color: var(--ink); }
 .card.notebook .prose p { line-height: 1.72rem; margin-top: 0; }
@@ -713,37 +745,186 @@ details.feature .ref { color: var(--muted); font-family: var(--body); font-size:
 
 .story-card {
     border-left: 3px solid rgba(138, 47, 190, 0.55);
-    padding-left: 1rem;
-    font-size: 1.05rem;
+    padding-left: 0.9rem;
+    font-size: 1.02rem;
 }
 
-/* ---------- footer ---------- */
+/* footer */
 .site-footer {
     margin-top: auto;
     text-align: center;
-    padding: 1.1rem 1.5rem;
+    padding: 1rem 0.85rem;
     color: var(--muted);
     border-top: 2px dashed var(--line);
+    font-size: 0.9rem;
 }
 
 .footer-links {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 0.4rem 1.25rem;
+    gap: 0.4rem 1rem;
     margin-top: 0.35rem;
 }
 
-.error { padding: 2rem; text-align: center; color: var(--danger); }
+.error { padding: 2rem 1rem; text-align: center; color: var(--danger); }
 
-/* ---------- overflow guards ---------- */
-.grid > * { min-width: 0; }
+/* overflow guards: long names, URLs, or numbers are allowed to
+   break and wrap instead of shoving the whole page sideways */
+.grid > *, .wide-split > *, .wide-split-3 > * { min-width: 0; }
 .card, .banner-card, .quick-stat, .ability { min-width: 0; overflow-wrap: break-word; }
 dl.defs dd { overflow-wrap: anywhere; }
 td, th { overflow-wrap: break-word; }
 
-/* ---------- wide desktop layout: maximize width, minimize height ---------- */
+/* ==========================================================
+   2. TABLET (721px+) — blends phone simplicity and PC layout:
+      pill nav + 2-column grids, without over-compressing height.
+   ========================================================== */
+
+@media (min-width: 721px) {
+    /* bigger, bolder jungle fronds now there's room */
+    body::after,
+    html::before {
+        width: clamp(170px, 28vw, 380px);
+        height: min(55vh, 520px);
+        opacity: 0.58;
+    }
+
+    /* the top bar sticks to the top while you scroll, blurred glass
+       behind it; the dropdown is replaced by the pill tab row */
+    .topbar {
+        position: sticky;
+        top: 0;
+        flex-wrap: wrap;
+        padding: 0.55rem 1.2rem;
+        backdrop-filter: blur(6px);
+    }
+
+    .section-select { display: none; }
+
+    .section-nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.25rem 0.35rem;
+        flex: 1 1 100%;
+        order: 3;
+        min-width: 0;
+    }
+
+    .section-nav a {
+        padding: 0.15rem 0.7rem 0.2rem;
+        border-radius: var(--wobble-pill);
+        text-decoration: none;
+        color: var(--muted);
+        font-family: var(--hand);
+        font-size: 1.15rem;
+        line-height: 1.3;
+        border: 2px solid transparent;
+        white-space: nowrap;
+    }
+
+    .section-nav a:nth-child(even) { border-radius: var(--wobble-b); }
+    .section-nav a:hover { color: var(--silver); border-color: var(--line); text-shadow: none; }
+
+    /* the current tab glows orchid */
+    .section-nav a.active {
+        color: #fff;
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        box-shadow: 0 0 14px var(--accent-glow);
+        text-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .char-switch { order: 2; margin-left: auto; }
+
+    .char-banner { margin-top: 1.1rem; padding: 0 1.2rem; }
+
+    /* the painted moon grows bolder on bigger screens */
+    .banner-card::before {
+        top: -10px;
+        right: 1%;
+        width: clamp(105px, 14vw, 145px);
+        opacity: 0.78;
+    }
+
+    .quick-stats {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.6rem;
+    }
+
+    .quick-stat {
+        flex: 0 1 104px;
+        min-width: 86px;
+    }
+
+    /* stat tiles are nudged askew, alternating directions */
+    .quick-stat:nth-child(odd) { transform: rotate(-1.1deg); }
+    .quick-stat:nth-child(even) { transform: rotate(1deg) translateY(2px); border-radius: 10px 26px 9px 24px / 24px 9px 28px 11px; }
+
+    .container { padding: 1rem 1.2rem 2.4rem; }
+
+    .grid.cols-2,
+    .wide-split {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.1rem;
+    }
+
+    .abilities {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.85rem;
+    }
+
+    .ability:nth-child(odd) { transform: rotate(-1.2deg); }
+    .ability:nth-child(even) { transform: rotate(1deg) translateY(4px); border-radius: 9px 22px 8px 24px / 22px 8px 24px 9px; }
+
+    /* term-and-definition lists become label | value columns */
+    dl.defs { grid-template-columns: max-content minmax(0, 1fr); gap: 0.28rem 1rem; }
+    dl.defs dd { margin-bottom: 0; }
+
+    /* the notebook page gains torn top/bottom edges (clip-path),
+       a slight tilt, bigger holes, and bigger claw marks */
+    .card.notebook {
+        padding: 1.5rem 2.2rem 2rem 3.5rem;
+        background:
+                var(--claw-b) 94% 88% / 64px 64px no-repeat,
+                var(--claw-d) 48% 6% / 58px 58px no-repeat,
+                var(--claw-c) 6% 84% / 56px 56px no-repeat,
+                radial-gradient(circle 5px at 11px 14%, var(--night) 4.4px, transparent 5px),
+                radial-gradient(circle 5px at 11px 50%, var(--night) 4.4px, transparent 5px),
+                radial-gradient(circle 5px at 11px 86%, var(--night) 4.4px, transparent 5px),
+                linear-gradient(90deg, transparent 0 2.9rem, rgba(228, 92, 255, 0.35) 2.9rem calc(2.9rem + 1.5px), transparent calc(2.9rem + 1.5px)),
+                repeating-linear-gradient(180deg, transparent 0 1.72rem, rgba(96, 112, 178, 0.3) 1.72rem calc(1.72rem + 1px)),
+                linear-gradient(165deg, #f1edfc 0%, var(--paper) 55%, #d8d1ec 100%);
+        clip-path: polygon(0 7px, 4% 2px, 9% 8px, 15% 1px, 22% 6px, 30% 0, 38% 5px, 47% 1px, 56% 7px, 64% 2px, 73% 8px, 82% 1px, 90% 5px, 100% 2px, 100% calc(100% - 4px), 95% 100%, 88% calc(100% - 3px), 78% 100%, 66% calc(100% - 4px), 54% 100%, 42% calc(100% - 2px), 30% 100%, 18% calc(100% - 4px), 8% 100%, 0 calc(100% - 3px));
+        transform: rotate(-0.5deg);
+    }
+
+    .card.notebook:nth-child(even) { transform: rotate(0.45deg); }
+    .card.notebook::before { width: 96px; height: 24px; top: -11px; left: 16%; }
+    .card.notebook::after { width: 68px; height: 60px; top: 12px; right: 16px; }
+    .card.notebook:nth-child(even)::after { top: 14px; right: 22px; bottom: auto; left: auto; transform: scaleX(-1) rotate(6deg); }
+    .card.notebook .prose::before { left: -28px; width: 66px; height: 66px; opacity: 0.42; }
+    .card.notebook .prose::after { right: -12px; width: 72px; height: 72px; opacity: 0.45; }
+}
+
+/* ==========================================================
+   3. PC (1100px+) — maximizes screen width, minimizes height:
+      single-row topbar, horizontal banner + stats, multi-column grids.
+   ========================================================== */
+
 @media (min-width: 1100px) {
+    body::after,
+    html::before {
+        width: clamp(170px, 28vw, 420px);
+        height: min(62vh, 560px);
+        opacity: 0.7;
+    }
+
+    /* topbar becomes one row; padding centers it over the content
+       column even on very wide screens */
     .topbar {
         flex-wrap: nowrap;
         padding: 0.45rem calc(max((100% - var(--content)) / 2, 0px) + 1.5rem);
@@ -760,6 +941,10 @@ td, th { overflow-wrap: break-word; }
         margin-left: auto;
     }
 
+    .char-banner { padding: 0 1.5rem; }
+
+    /* banner goes horizontal: name and stats side by side,
+       saving vertical space */
     .banner-card {
         display: flex;
         align-items: center;
@@ -778,9 +963,7 @@ td, th { overflow-wrap: break-word; }
         max-width: 100%;
     }
 
-    .banner-sub {
-        margin-bottom: 0;
-    }
+    .banner-sub { margin-bottom: 0; }
 
     .quick-stats {
         flex: 0 1 auto;
@@ -793,18 +976,18 @@ td, th { overflow-wrap: break-word; }
         min-width: 84px;
     }
 
-    .wide-split {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1.25rem;
-        align-items: start;
+    .container { padding: 1rem 1.5rem 2.5rem; }
+
+    /* all six abilities in one row */
+    .abilities {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0.85rem;
     }
 
+    .wide-split,
     .wide-split-3 {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1.25rem;
-        align-items: start;
     }
 
     .wide-split > .section-block > h2.section-title:first-child,
@@ -813,31 +996,41 @@ td, th { overflow-wrap: break-word; }
     }
 }
 
-/* ---------- responsive ---------- */
-@media (max-width: 720px) {
-    .topbar { position: static; padding: 0.6rem 0.9rem; }
-    .section-nav { display: none; }
-    .section-select { display: block; flex: 1 1 auto; order: 2; }
-    .char-switch { margin-left: auto; }
-    .char-banner { margin-top: 1rem; padding: 0 0.9rem; }
-    .banner-card h1, .banner-sub { max-width: 100%; }
-    .banner-card::before { opacity: 0.28; width: 120px; }
-    .banner-sub { font-size: 0.92rem; }
-    .container { padding: 1rem 0.9rem 2.5rem; }
-    table { font-size: 0.88rem; }
-    th, td { padding: 0.4rem 0.45rem; }
-    body::after, html::before { width: 44vw; opacity: 0.45; }
-    .card.notebook { transform: none; padding: 1.2rem 1.2rem 1.5rem 2.8rem; }
-    .card.notebook::before { width: 70px; top: -9px; }
+/* truly huge screens get a third column for Features etc. */
+@media (min-width: 1500px) {
+    .wide-split-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
-@media (max-width: 460px) {
-    .quick-stat { flex-basis: 78px; min-width: 78px; }
-    .abilities { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
-    dl.defs { grid-template-columns: 1fr; }
-    dl.defs dd { margin-bottom: 0.35rem; }
+/* ==========================================================
+   4. HORIZONTAL & VERTICAL ORIENTATION GUARDS
+   ========================================================== */
+
+/* short landscape (a phone tipped sideways): clear the fronds and
+   shrink everything tall so the sheet still fits the height */
+@media (orientation: landscape) and (max-height: 520px) {
+    body::after,
+    html::before { display: none; }
+
+    .topbar { position: static; padding: 0.35rem 1rem; }
+    .char-banner { margin-top: 0.5rem; }
+    .banner-card::before { width: 72px; opacity: 0.25; }
+    .container { padding-bottom: 1.25rem; }
 }
 
+/* narrow portrait phones: tuck the moon further into the corner */
+@media (orientation: portrait) and (max-width: 720px) {
+    .banner-card::before { top: -4px; right: -4px; width: 88px; opacity: 0.22; }
+}
+
+/* ==========================================================
+   5. PRINT
+   ========================================================== */
+
+/* paper mode: night becomes white paper, neon becomes plain ink,
+   and everything interactive or decorative (buttons, pips, fronds,
+   claw marks, tape) disappears so the printed sheet is clean. */
 @media print {
     body { background: #fff; color: #111; }
     body::after, html::before, .banner-card::before { display: none; }
@@ -847,7 +1040,7 @@ td, th { overflow-wrap: break-word; }
     .banner-sub { max-width: 100%; }
     .quick-stat .value, h2.section-title, .card h3, .ability .score { color: #333; }
     .ability .mod { color: #333; text-shadow: none; box-shadow: none; }
-    .card.notebook { background: #fff; box-shadow: none; clip-path: none; }
+    .card.notebook { background: #fff; box-shadow: none; clip-path: none; transform: none; }
     .card.notebook h3, .card.notebook .prose, .card.notebook .prose p { color: #222; }
     .card.notebook::before, .card.notebook::after,
     .card.notebook .prose::before, .card.notebook .prose::after { display: none; }
