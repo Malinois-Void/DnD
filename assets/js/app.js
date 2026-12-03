@@ -725,8 +725,8 @@ function renderStories(character) {
 }
 
 // The werewolf sniffer: a pattern that matches any word starting with
-// "lycan" (lycanthropy...) or "were" (werewolf...).
-const LYCAN_RE = /\blycan\w*\b|\bwere\w+\b/i;
+// "lycan", "lycanthrope", or "lycanthropy", case-insensitively.
+const LYCAN_RE = /\b(?:lycan|lycanthrope|lycanthropy)\b/i;
 
 // Glues the likely hiding places into one big blob of text (species,
 // appearance, backstory, species traits) and sniffs it for those

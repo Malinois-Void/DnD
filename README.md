@@ -80,7 +80,7 @@ Edit `data/characters/<id>.json`:
 
 - The footer links to [D&D 5e Wikidot](https://dnd5e.wikidot.com/), [D&D Beyond](https://www.dndbeyond.com/), and the [2024 Rules Glossary](https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary).
 - The Backstory section adds a **Lycanthropy** card for lycan characters, linking [Embracing Your Wild Side: Playing as a Lycanthrope](https://www.dndbeyond.com/posts/973-embracing-your-wild-side-playing-as-a-lycanthrope).
-- That card is derived, never hardcoded per character: `species`, `appearance`, `backstory` and the species-traits text are scanned for lycan/werewolf words (`lycan*`, `were*`). Any hit shows the card with the character's name in it; characters without such text never see it.
+- That card is derived, never hardcoded per character: `species`, `appearance`, `backstory` and the species-traits text are scanned for lycanthrope words (`lycan`, `lycanthrope`, `lycanthropy`). Any hit shows the card with the character's name in it; characters without such text never see it.
 
 ---
 
