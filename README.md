@@ -10,6 +10,7 @@ assets/css/main.css         theme, layout, responsive & print styles
 assets/js/rules.js          rules engine: derived stats only
 assets/js/links.js          wikidot/dndbeyond link templates + routing tables
 assets/js/app.js            router + section renderers
+assets/img/fronds.svg       corner jungle silhouette artwork
 data/characters.json        manifest: list of characters
 data/characters/*.json      one file per character (source of truth)
 ```
@@ -20,20 +21,21 @@ data/characters/*.json      one file per character (source of truth)
 - **Rules engine** — `rules.js` computes ability modifiers, proficiency bonus, save/skill bonuses, spell DC & attack, passive senses, initiative, spell slots (full-caster table to level 20) and encumbrance from base scores and level. Transcribed numbers are stored only once.
 - **Link templates** — `links.js` turns names into dnd5e.wikidot.com URLs using fixed patterns (`spell:<name>`, `spells:<list>`, `lineage:<species>`, `background:<name>`, `<class>`, `feat:<name>`, equipment pages). Display names come straight from the character JSON — no name dictionaries to keep in sync. Only two small routing tables remain: `EQUIPMENT_PAGES` (item → category page) and `FEAT_NO_PAGE` (feats with no wiki page, e.g. Criminal Ability Score Improvements, which render as plain text).
 - **Reference section** — always-on nav entry with the full site directory (`SIDEBAR` in `links.js`) plus a "Needed for This Character" card that derives the character-specific wiki pages (class, subclass, spell list, lineage, background, feats).
-- **Per-character state** — prepared spells, spell-slot pips and feature trackers (e.g. Wild Shape) persist in `localStorage` per character.
+- **Per-character state** — prepared spells, current HP, spell-slot pips and feature trackers (e.g. Wild Shape) persist in `localStorage` per character.
+- **Notebook pages** — `appearance`, `backstory`, and `stories` render on single-column ruled notebook cards accented with bleeding claw marks.
 
 ## Trackers
 
 The Trackers card (Overview + Actions) shows:
 
-- **Hit Points** — a −/+ stepper with a current/max readout and a colored bar (red at 25% or less). Reset restores the sheet value. Current HP is stored per character and stays in sync with the banner HP stat and the Stats section.
-- **Feature trackers** (e.g. Wild Shape) — pip rows with uses and recharge.
-- **Spell slots** — pips per level, also tracked on the Spells section.
+- **Hit Points** — a −/+ stepper with a current/max readout and a row of bone pips (glowing red at 25% HP or less). Reset restores the sheet value. Current HP is stored per character and stays in sync with the banner HP stat and the Stats section.
+- **Feature trackers** (e.g. Wild Shape) — paw-print pip rows with uses and recharge.
+- **Spell slots** — blossom pip rows per level, also tracked on the Spells section.
 
-## Navigation
+## Navigation & Layout
 
-- **Desktop** — the section nav is a centered pill row aligned with the 1100px content column (`--content` in `main.css`); quick-stat boxes and chip rows are centered the same way.
-- **Mobile (≤ 720px)** — the nav collapses into a native select menu; picking a section routes the hash there.
+- **Desktop (≥ 1100px)** — the topbar displays the brand, centered pill navigation, and character switcher on a single row aligned with the `1680px` content container (`--content` in `main.css`). The character banner sits horizontally alongside the quick-stat boxes, and multi-card sections use 2- and 3-column grids (`wide-split`, `wide-split-3`) to make better use of screen width.
+- **Tablet & Mobile (≤ 720px)** — the nav collapses into a native select menu; picking a section routes the hash there, and multi-column grids stack cleanly.
 
 ## Leveling up a character
 
@@ -69,7 +71,7 @@ Edit `data/characters/<id>.json`:
 
 ## Reference links
 
-- The footer links to [D&D 5e Wikidot](https://dnd5e.wikidot.com/) and [D&D Beyond](https://www.dndbeyond.com/).
+- The footer links to [D&D 5e Wikidot](https://dnd5e.wikidot.com/), [D&D Beyond](https://www.dndbeyond.com/), and the [2024 Rules Glossary](https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary).
 - The Backstory section adds a **Lycanthropy** card for lycan characters, linking [Embracing Your Wild Side: Playing as a Lycanthrope](https://www.dndbeyond.com/posts/973-embracing-your-wild-side-playing-as-a-lycanthrope).
 - That card is derived, never hardcoded per character: `species`, `appearance`, `backstory` and the species-traits text are scanned for lycan/werewolf words (`lycan*`, `were*`). Any hit shows the card with the character's name in it; characters without such text never see it.
 

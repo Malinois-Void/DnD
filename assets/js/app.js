@@ -55,9 +55,8 @@ function wikiA(name, url) {
 }
 
 function store(key, fallback) {
-    const full = `codex:${state.characterId}:${key}`;
     try {
-        const raw = localStorage.getItem(full);
+        const raw = localStorage.getItem(`codex:${state.characterId}:${key}`);
         return raw ? JSON.parse(raw) : fallback;
     } catch {
         return fallback;
@@ -89,8 +88,17 @@ function h2(text) {
     return el('h2', { class: 'section-title' }, text);
 }
 
+function sectionBlock(title, ...children) {
+    return el('div', { class: 'section-block' }, title ? h2(title) : null, ...children);
+}
+
 function card(title, ...children) {
-    return el('div', { class: 'card' }, title ? el('h3', {}, title) : null, ...children);
+    return cardThemed(null, title, ...children);
+}
+
+function cardThemed(theme, title, ...children) {
+    return el('div', { class: theme ? `card ${theme}` : 'card' },
+        title ? el('h3', {}, title) : null, ...children);
 }
 
 function defsTable(pairs) {
@@ -102,9 +110,13 @@ function defsTable(pairs) {
     return dl;
 }
 
-function pips(id, max) {
+function pips(id, max, theme = '') {
     const used = store(id, 0);
-    const wrap = el('span', { class: 'pips', role: 'group', 'aria-label': id });
+    const wrap = el('span', {
+        class: theme ? `pips ${theme}` : 'pips',
+        role: 'group',
+        'aria-label': id,
+    });
     for (let i = 0; i < max; i++) {
         const pip = el('button', {
             class: `pip${i < used ? ' used' : ''}`,
@@ -126,33 +138,33 @@ function pips(id, max) {
     return el('span', { class: 'tracker-row' }, wrap, reset);
 }
 
-function trackerRow(label, meta, id, max) {
+function trackerRow(label, meta, id, max, theme = '') {
     return el('div', { class: 'tracker-row' },
         el('span', {}, label, el('span', { class: 'dim' }, meta)),
-        pips(id, max));
+        pips(id, max, theme));
 }
 
 function hpBase(character) {
     const hp = character.combat?.hp;
-    if (!hp || !hp.max) return 0;
+    if (!hp?.max) return 0;
     return Math.max(0, Math.min(hp.max, Number(hp.current ?? hp.max) || 0));
 }
 
 function currentHp(character) {
     const hp = character.combat?.hp;
-    if (!hp || !hp.max) return 0;
+    if (!hp?.max) return 0;
     return Math.max(0, Math.min(hp.max, Number(store('hp', hpBase(character))) || 0));
 }
 
 function hpTrackerRow(character) {
     const hp = character.combat?.hp;
-    if (!hp || !hp.max) return null;
+    if (!hp?.max) return null;
     const setHp = (v) => {
         saveStore('hp', Math.max(0, Math.min(hp.max, v)));
         render(true);
     };
     const cur = currentHp(character);
-    const meta = `(${cur} / ${hp.max}${hp.temp ? ` · +${hp.temp} temp` : ''})`;
+    const meta = ` (${cur} / ${hp.max}${hp.temp ? ` · +${hp.temp} temp` : ''})`;
     const minus = el('button', { class: 'step', type: 'button', 'aria-label': 'Lose 1 HP' }, '−');
     minus.addEventListener('click', () => setHp(currentHp(character) - 1));
     const value = el('span', { class: 'hp-value' }, `${cur} / ${hp.max}`);
@@ -163,33 +175,37 @@ function hpTrackerRow(character) {
         saveStore('hp', hpBase(character));
         render(true);
     });
-    const pct = Math.round((cur / hp.max) * 100);
-    const bar = el('div', { class: `meter hp-meter${cur <= hp.max / 4 ? ' low' : ''}` },
-        el('span', { style: `width:${pct}%` }));
+
+    const bones = el('div', { class: 'hp-bones' },
+        Array.from({ length: hp.max }, (_, i) => el('span', {
+            class: `hp-bone${i < cur ? ' filled' : ''}${cur <= hp.max / 4 && i < cur ? ' low' : ''}`,
+        }))
+    );
+
     return el('div', { class: 'hp-tracker' },
         el('div', { class: 'tracker-row' },
             el('span', {}, 'Hit Points', el('span', { class: 'dim' }, meta)),
             el('span', { class: 'tracker-row' },
                 el('span', { class: 'hp-controls' }, minus, value, plus),
                 reset)),
-        bar);
+        bones);
 }
 
 function slotTrackerRows(d) {
-    const sc = d.spellcasting;
-    if (!sc || !sc.slots || !sc.slots.length) return [];
-    return sc.slots.map((count, i) =>
-        trackerRow(`Spell Slots · Level ${i + 1}`, `(${count} slots)`, `slots:${i + 1}`, count));
+    const slots = d.spellcasting?.slots;
+    if (!slots?.length) return [];
+    return slots.map((count, i) =>
+        trackerRow(`Spell Slots · Level ${i + 1}`, ` (${count} slots)`, `slots:${i + 1}`, count, 'bloom'));
 }
 
 function hasTrackers(character, d) {
-    return Boolean(character.resources?.length || d.spellcasting?.slots.length || character.combat?.hp);
+    return Boolean(character.resources?.length || d.spellcasting?.slots?.length || character.combat?.hp);
 }
 
 function trackerCard(character, d) {
     return card('Trackers',
         hpTrackerRow(character),
-        ...character.resources.map((r) => trackerRow(r.name, `(${r.max} / ${r.recharge})`, `res:${r.id}`, r.max)),
+        ...(character.resources || []).map((r) => trackerRow(r.name, ` (${r.max} / ${r.recharge})`, `res:${r.id}`, r.max, 'paw')),
         ...slotTrackerRows(d));
 }
 
@@ -205,9 +221,8 @@ function personalityGrid(character) {
 function prepToggle(spellName) {
     const prepared = store('prep', []);
     const list = Array.isArray(prepared) ? prepared : [];
-    const checked = list.includes(spellName);
     const box = el('input', { type: 'checkbox', 'aria-label': `Prepare ${spellName}` });
-    box.checked = checked;
+    box.checked = list.includes(spellName);
     box.addEventListener('change', () => {
         const cur = store('prep', []);
         const set = new Set(Array.isArray(cur) ? cur : []);
@@ -219,7 +234,7 @@ function prepToggle(spellName) {
 }
 
 const SECTIONS = [
-    { id: 'overview', label: 'Overview', render: renderOverview, when: () => true },
+    { id: 'overview', label: 'Overview', render: renderOverview, when: () => true, withXP: true },
     { id: 'stats', label: 'Stats', render: renderStats, when: (c) => !!c.abilities },
     { id: 'attacks', label: 'Attacks & Cantrips', render: renderAttacks, when: (c) => (c.attacks || []).length > 0 },
     { id: 'actions', label: 'Actions', render: renderActions, when: (c) => !!c.actions },
@@ -253,15 +268,16 @@ function quickStat(value, label) {
 
 function bannerCard(character, d, withXP = false) {
     return el('div', { class: 'banner-card' },
-        el('h1', {}, character.name),
-        el('p', { class: 'banner-sub' },
-            classLine(character),
-            ' · ',
-            wikiA(character.species, speciesUrl(character.species)),
-            ` · `,
-            wikiA(character.background, backgroundUrl(character.background)),
-            ` · Player: ${character.player}` +
-            (withXP && character.experience ? ` · XP: ${character.experience}` : '')),
+        el('div', { class: 'banner-info' },
+            el('h1', {}, character.name),
+            el('p', { class: 'banner-sub' },
+                classLine(character),
+                ' · ',
+                wikiA(character.species, speciesUrl(character.species)),
+                ' · ',
+                wikiA(character.background, backgroundUrl(character.background)),
+                ` · Player: ${character.player}` +
+                (withXP && character.experience ? ` · XP: ${character.experience}` : ''))),
         el('div', { class: 'quick-stats' },
             quickStat(character.combat.ac, 'AC'),
             quickStat(`${currentHp(character)}/${character.combat.hp.max}`, 'HP'),
@@ -274,77 +290,83 @@ function bannerCard(character, d, withXP = false) {
 }
 
 function renderOverview(character, d) {
-    banner.replaceChildren(bannerCard(character, d, true));
-
-    const fragments = [];
-    if (character.personality) {
-        fragments.push(h2('Personality'), personalityGrid(character));
-    }
+    const rightCol = [];
     if (hasTrackers(character, d)) {
-        fragments.push(h2('Resources'), trackerCard(character, d));
+        rightCol.push(sectionBlock('Resources', trackerCard(character, d)));
     }
     if (character.details) {
         const pairs = ['Allies', 'Organizations', 'Enemies', 'Faith', 'Alignment'].map((k) =>
             [k, character.details[k]]);
-        fragments.push(h2('Connections'));
-        fragments.push(card('Allies & Organizations', defsTable(pairs)));
+        rightCol.push(sectionBlock('Connections', card('Allies & Organizations', defsTable(pairs))));
     }
-    return fragments;
+
+    const cols = [];
+    if (character.personality) {
+        cols.push(sectionBlock('Personality', personalityGrid(character)));
+    }
+    if (rightCol.length) {
+        cols.push(el('div', { class: 'section-block' }, ...rightCol));
+    }
+    return [el('div', { class: 'wide-split' }, ...cols)];
 }
 
 function renderStats(character, d) {
-    banner.replaceChildren(bannerCard(character, d));
-    const fragments = [h2('Ability Scores')];
-    fragments.push(el('div', { class: 'abilities' },
-        ABILITY_KEYS.map((key) =>
-            el('div', { class: 'ability' },
-                el('div', { class: 'name' }, ABILITY_NAMES[key]),
-                el('div', { class: 'score' }, d.abilities[key].score),
-                el('div', { class: 'mod' }, signed(d.abilities[key].mod)),
-            )),
-    ));
+    const fragments = [
+        sectionBlock('Ability Scores',
+            el('div', { class: 'abilities' },
+                ABILITY_KEYS.map((key) =>
+                    el('div', { class: 'ability' },
+                        el('div', { class: 'name' }, ABILITY_NAMES[key]),
+                        el('div', { class: 'score' }, d.abilities[key].score),
+                        el('div', { class: 'mod' }, signed(d.abilities[key].mod)),
+                    )))),
+    ];
 
-    fragments.push(h2('Saving Throws'));
-    fragments.push(card(null, defsTable(ABILITY_KEYS.map((key) => [
-        ABILITY_NAMES[key],
-        el('span', {},
-            d.savingThrows[key].proficient ? el('span', { class: 'dot', title: 'Proficient' }, '● ') : null,
-            signed(d.savingThrows[key].mod)),
-    ]))));
+    const savesCard = sectionBlock('Saving Throws',
+        card(null, defsTable(ABILITY_KEYS.map((key) => [
+            ABILITY_NAMES[key],
+            el('span', {},
+                d.savingThrows[key].proficient ? el('span', { class: 'dot', title: 'Proficient' }, '● ') : null,
+                signed(d.savingThrows[key].mod)),
+        ]))));
 
-    fragments.push(h2('Skills'));
-    const rows = Object.values(d.skills).map((s) => el('tr', {},
+    const defensesCard = sectionBlock('Defenses & Senses',
+        el('div', { class: 'grid cols-2' },
+            card('Defense', defsTable([
+                ['Armor Class', character.combat.ac],
+                ['Initiative', `${signed(d.initiative.mod)}${d.initiative.featBonus ? ` (DEX ${signed(d.abilities.dex.mod)} + Alert ${signed(d.initiative.featBonus)})` : ''}`],
+                ['Speed', character.combat.speed.map((s) => `${s.value} (${s.type})`).join(', ')],
+                ['Hit Points', `${currentHp(character)} / ${character.combat.hp.max}${character.combat.hp.temp ? ` (+${character.combat.hp.temp} temp)` : ''}`],
+                ['Hit Dice', `${character.combat.hitDice.total}${character.combat.hitDice.die}`],
+            ])),
+            card('Senses', defsTable([
+                ['Passive Perception', d.passive.perception],
+                ['Passive Insight', d.passive.insight],
+                ['Passive Investigation', d.passive.investigation],
+                ['Proficiency Bonus', signed(d.proficiencyBonus)],
+                ['Level', d.level],
+            ]))));
+
+    const skillRows = Object.values(d.skills).map((s) => el('tr', {},
         el('td', {}, s.proficient ? el('span', { class: 'dot', title: 'Proficient' }, '● ') : el('span', { class: 'dim' }, '○ '), s.name),
         el('td', { class: 'dim' }, ABILITY_NAMES[s.ability].slice(0, 3).toUpperCase()),
         el('td', { class: 'center' }, signed(s.mod)),
     ));
-    fragments.push(card(null, el('div', { class: 'table-wrap' },
-        el('table', {},
-            el('thead', {}, el('tr', {}, el('th', {}, 'Skill'), el('th', {}, 'Ability'), el('th', { class: 'center' }, 'Bonus'))),
-            el('tbody', {}, rows)))));
 
-    fragments.push(h2('Defenses & Senses'));
-    fragments.push(el('div', { class: 'grid cols-2' },
-        card('Defense', defsTable([
-            ['Armor Class', character.combat.ac],
-            ['Initiative', `${signed(d.initiative.mod)}${d.initiative.featBonus ? ` (DEX ${signed(d.abilities.dex.mod)} + Alert ${signed(d.initiative.featBonus)})` : ''}`],
-            ['Speed', character.combat.speed.map((s) => `${s.value} (${s.type})`).join(', ')],
-            ['Hit Points', `${currentHp(character)} / ${character.combat.hp.max}${character.combat.hp.temp ? ` (+${character.combat.hp.temp} temp)` : ''}`],
-            ['Hit Dice', `${character.combat.hitDice.total}${character.combat.hitDice.die}`],
-        ])),
-        card('Senses', defsTable([
-            ['Passive Perception', d.passive.perception],
-            ['Passive Insight', d.passive.insight],
-            ['Passive Investigation', d.passive.investigation],
-            ['Proficiency Bonus', signed(d.proficiencyBonus)],
-            ['Level', d.level],
-        ])),
-    ));
+    const skillsCard = sectionBlock('Skills',
+        card(null, el('div', { class: 'table-wrap' },
+            el('table', {},
+                el('thead', {}, el('tr', {}, el('th', {}, 'Skill'), el('th', {}, 'Ability'), el('th', { class: 'center' }, 'Bonus'))),
+                el('tbody', {}, skillRows)))));
+
+    fragments.push(el('div', { class: 'wide-split' },
+        el('div', { class: 'section-block' }, savesCard, defensesCard),
+        skillsCard));
+
     return fragments;
 }
 
 function renderAttacks(character) {
-    banner.replaceChildren(bannerCard(character, derive(character)));
     const spellNames = new Set((character.spells || []).map((s) => s.name.toLowerCase()));
     const rows = character.attacks.map((a) => el('tr', {},
         el('td', {}, spellNames.has(a.name.toLowerCase())
@@ -357,99 +379,98 @@ function renderAttacks(character) {
         el('thead', {}, el('tr', {},
             el('th', {}, 'Name'), el('th', {}, 'Hit'), el('th', {}, 'Damage / Type'), el('th', {}, 'Notes'))),
         el('tbody', {}, rows));
-    return [h2('Weapon Attacks & Cantrips'), card(null, el('div', { class: 'table-wrap' }, table))];
+    return [sectionBlock('Weapon Attacks & Cantrips', card(null, el('div', { class: 'table-wrap' }, table)))];
 }
 
-function renderActions(character) {
-    const d = derive(character);
-    banner.replaceChildren(bannerCard(character, d));
+function renderActions(character, d) {
     const a = character.actions;
-    const fragments = [h2('Actions')];
-
-    fragments.push(card('Standard Actions', el('div', { class: 'chips' },
-        a.standard.map((name) => {
-            const url = rulesGlossaryActionUrl(name);
-            return url
-                ? el('a', { class: 'chip', href: url, target: '_blank', rel: 'noopener noreferrer' }, name)
-                : el('span', { class: 'chip' }, name);
-        }))));
+    const leftCol = [
+        sectionBlock('Actions',
+            card('Standard Actions', el('div', { class: 'chips' },
+                a.standard.map((name) => {
+                    const url = rulesGlossaryActionUrl(name);
+                    return url
+                        ? el('a', { class: 'chip', href: url, target: '_blank', rel: 'noopener noreferrer' }, name)
+                        : el('span', { class: 'chip' }, name);
+                })))),
+    ];
 
     if (a.bonus?.length) {
-        fragments.push(h2('Bonus Actions'));
-        fragments.push(...a.bonus.map((b) => el('details', { class: 'feature' },
-            el('summary', {}, `${b.name} `, el('span', { class: 'ref' }, b.uses || '')),
-            el('div', { class: 'body' },
-                el('p', {}, b.text),
-                b.rules ? el('ul', {}, b.rules.map((r) => el('li', {}, r))) : null))));
+        leftCol.push(sectionBlock('Bonus Actions',
+            ...a.bonus.map((b) => el('details', { class: 'feature', open: true },
+                el('summary', {}, `${b.name} `, el('span', { class: 'ref' }, b.uses || '')),
+                el('div', { class: 'body' },
+                    el('p', {}, b.text),
+                    b.rules ? el('ul', {}, b.rules.map((r) => el('li', {}, r))) : null)))));
     }
 
+    const rightCol = [];
     if (a.special?.length) {
-        fragments.push(h2('Special'));
-        fragments.push(...a.special.map((s) => el('details', { class: 'feature' },
-            el('summary', {}, s.name),
-            el('div', { class: 'body' }, el('p', {}, s.text)))));
+        rightCol.push(sectionBlock('Special',
+            ...a.special.map((s) => el('details', { class: 'feature', open: true },
+                el('summary', {}, s.name),
+                el('div', { class: 'body' }, el('p', {}, s.text))))));
     }
 
     if (hasTrackers(character, d)) {
-        fragments.push(h2('Feature Trackers'), trackerCard(character, d));
+        rightCol.push(sectionBlock('Feature Trackers', trackerCard(character, d)));
     }
-    return fragments;
+
+    return [el('div', { class: 'wide-split' },
+        el('div', { class: 'section-block' }, ...leftCol),
+        rightCol.length ? el('div', { class: 'section-block' }, ...rightCol) : null)];
 }
 
 function renderFeatures(character) {
-    banner.replaceChildren(bannerCard(character, derive(character)));
     const f = character.features || {};
-    const fragments = [h2('Features & Traits')];
     const groups = [
         ['Class Features', f.class, false],
         ['Species Traits', f.species, false],
         ['Feats', f.feats, true],
     ];
+    const cols = [];
     for (const [title, list, linkFeats] of groups) {
         if (!list?.length) continue;
-        fragments.push(h2(title));
-        fragments.push(...list.map((feat) => el('details', { class: 'feature' },
-            el('summary', {},
-                linkFeats ? wikiA(feat.name, featUrl(feat.name)) : feat.name,
-                feat.ref ? el('span', { class: 'ref' }, `· ${feat.ref}`) : null),
-            el('div', { class: 'body' },
-                feat.text ? el('p', {}, feat.text) : null,
-                feat.sub ? el('ul', {}, feat.sub.map((s) => el('li', {}, s))) : null))));
+        cols.push(sectionBlock(title,
+            ...list.map((feat) => el('details', { class: 'feature' },
+                el('summary', {},
+                    linkFeats ? wikiA(feat.name, featUrl(feat.name)) : feat.name,
+                    feat.ref ? el('span', { class: 'ref' }, `· ${feat.ref}`) : null),
+                el('div', { class: 'body' },
+                    feat.text ? el('p', {}, feat.text) : null,
+                    feat.sub ? el('ul', {}, feat.sub.map((s) => el('li', {}, s))) : null)))));
     }
-    return fragments;
+    return [el('div', { class: 'wide-split-3' }, ...cols)];
 }
 
 function renderProficiencies(character) {
-    banner.replaceChildren(bannerCard(character, derive(character)));
     const pairs = Object.entries(character.proficiencies).map(([key, value]) => [
         wikiA(key, categoryUrl(key)),
         value,
     ]);
-    return [h2('Proficiencies & Training'), card(null, defsTable(pairs))];
+    return [sectionBlock('Proficiencies & Training', card(null, defsTable(pairs)))];
 }
 
 function sourceLink(source) {
-    if (/druid/i.test(source)) return wikiA(source, spellListUrl('druid'));
-    return source;
+    return /druid/i.test(source) ? wikiA(source, spellListUrl('druid')) : source;
 }
 
 function renderSpells(character, d) {
-    banner.replaceChildren(bannerCard(character, d));
     const sc = d.spellcasting;
-    const fragments = [h2('Spellcasting')];
-    fragments.push(card('Spellcasting', defsTable([
-        ['Class', wikiA(sc.class, classUrl(sc.class))],
-        ['Ability', ABILITY_NAMES[sc.ability]],
-        ['Spell Save DC', sc.saveDC],
-        ['Spell Attack Bonus', signed(sc.attackBonus)],
-    ])));
-
-    fragments.push(card('Spell Slots', ...slotTrackerRows(d), el('p', { class: 'dim' }, 'Slots are derived from your class level (full-caster table).')));
+    const fragments = [
+        el('div', { class: 'grid cols-2' },
+            card('Spellcasting', defsTable([
+                ['Class', wikiA(sc.class, classUrl(sc.class))],
+                ['Ability', ABILITY_NAMES[sc.ability]],
+                ['Spell Save DC', sc.saveDC],
+                ['Spell Attack Bonus', signed(sc.attackBonus)],
+            ])),
+            card('Spell Slots', ...slotTrackerRows(d), el('p', { class: 'dim' }, 'Slots are derived from your class level (full-caster table).'))),
+    ];
 
     const levels = [...new Set(character.spells.map((s) => s.level))].sort((a, b) => a - b);
     for (const level of levels) {
         const label = level === 0 ? 'Cantrips (At Will)' : `${level}${level === 1 ? 'st' : level === 2 ? 'nd' : level === 3 ? 'rd' : 'th'} Level`;
-        fragments.push(h2(label));
         const rows = character.spells.filter((s) => s.level === level).map((s) => el('tr', {},
             el('td', {}, prepToggle(s.name)),
             el('td', {}, wikiA(s.name, spellUrl(s.name))),
@@ -461,21 +482,19 @@ function renderSpells(character, d) {
             el('td', {}, s.duration),
             el('td', { class: 'dim' }, s.ref),
         ));
-        fragments.push(card(null, el('div', { class: 'table-wrap' },
+        fragments.push(sectionBlock(label, card(null, el('div', { class: 'table-wrap' },
             el('table', {},
                 el('thead', {}, el('tr', {},
                     el('th', {}, 'Prep'), el('th', {}, 'Spell'), el('th', {}, 'Source'), el('th', {}, 'Save/Atk'),
                     el('th', {}, 'Time'), el('th', {}, 'Range'), el('th', {}, 'Comp'), el('th', {}, 'Duration'), el('th', {}, 'Ref'))),
-                el('tbody', {}, rows)))));
+                el('tbody', {}, rows))))));
     }
     return fragments;
 }
 
 function renderEquipment(character, d) {
-    banner.replaceChildren(bannerCard(character, d));
-    const fragments = [h2('Equipment')];
-    for (const group of character.equipment.groups) {
-        fragments.push(card(group.name, el('div', { class: 'table-wrap' },
+    const gearCards = character.equipment.groups.map((group) =>
+        card(group.name, el('div', { class: 'table-wrap' },
             el('table', {},
                 el('thead', {}, el('tr', {},
                     el('th', {}, 'Name'), el('th', { class: 'center' }, 'Qty'), el('th', { class: 'center' }, 'Weight'))),
@@ -483,72 +502,72 @@ function renderEquipment(character, d) {
                     el('td', {}, wikiA(item.name, equipmentUrl(item.name))),
                     el('td', { class: 'center' }, item.qty),
                     el('td', { class: 'center' }, item.weight ? `${item.weight} lb.` : '—'))))))));
-    }
 
     const c = d.carry;
     const pct = Math.min(100, Math.round((c.carried / c.capacity) * 100));
-    fragments.push(h2('Carrying Capacity'));
-    fragments.push(card('Load',
-        defsTable([
-            ['Weight Carried', `${c.carried} lb.`],
-            ['Encumbers At', `${c.capacity} lb.`],
-            ['Push / Drag / Lift', `${c.push} lb.`],
-        ]),
-        el('div', { class: `meter${c.encumbered ? ' over' : ''}`, style: 'margin-top:0.8rem' },
-            el('span', { style: `width:${pct}%` })),
-        el('p', { class: c.encumbered ? 'warn' : 'dim', style: 'margin-top:0.5rem' },
-            c.encumbered
-                ? `Over the encumbrance threshold by ${(c.carried - c.capacity).toFixed(1)} lb. (derived from STR × 15).`
-                : `${pct}% of carrying capacity used.`)));
 
-    fragments.push(h2('Currency'));
-    fragments.push(card('Coins', el('div', { class: 'chips' },
-        Object.entries(character.currency || {}).map(([k, v]) =>
-            el('span', { class: 'chip' }, `${v} ${k.toUpperCase()}`)))));
+    const rightCol = [
+        sectionBlock('Carrying Capacity',
+            card('Load',
+                defsTable([
+                    ['Weight Carried', `${c.carried} lb.`],
+                    ['Encumbers At', `${c.capacity} lb.`],
+                    ['Push / Drag / Lift', `${c.push} lb.`],
+                ]),
+                el('div', { class: `meter${c.encumbered ? ' over' : ''}`, style: 'margin-top:0.8rem' },
+                    el('span', { style: `width:${pct}%` })),
+                el('p', { class: c.encumbered ? 'warn' : 'dim', style: 'margin-top:0.5rem' },
+                    c.encumbered
+                        ? `Over the encumbrance threshold by ${(c.carried - c.capacity).toFixed(1)} lb. (derived from STR × 15).`
+                        : `${pct}% of carrying capacity used.`))),
+        sectionBlock('Currency',
+            card('Coins', el('div', { class: 'chips' },
+                Object.entries(character.currency || {}).map(([k, v]) =>
+                    el('span', { class: 'chip' }, `${v} ${k.toUpperCase()}`))))),
+        sectionBlock('Attuned Magic Items',
+            card('Attunement',
+                character.equipment.attuned.length
+                    ? el('ul', {}, character.equipment.attuned.map((i) => el('li', {}, i)))
+                    : el('p', { class: 'dim' }, 'No attuned magic items currently.'))),
+    ];
 
-    fragments.push(h2('Attuned Magic Items'));
-    fragments.push(card('Attunement',
-        character.equipment.attuned.length
-            ? el('ul', {}, character.equipment.attuned.map((i) => el('li', {}, i)))
-            : el('p', { class: 'dim' }, 'No attuned magic items currently.')));
-    return fragments;
+    return [el('div', { class: 'wide-split' },
+        sectionBlock('Equipment', el('div', { class: 'grid cols-2' }, ...gearCards)),
+        el('div', { class: 'section-block' }, ...rightCol))];
 }
 
 function renderDetails(character) {
-    banner.replaceChildren(bannerCard(character, derive(character)));
-    const fragments = [h2('Character Details')];
-    fragments.push(card('Basic Information',
-        defsTable(Object.entries(character.details))));
+    const cols = [
+        sectionBlock('Character Details', card('Basic Information', defsTable(Object.entries(character.details)))),
+    ];
     if (character.personality) {
-        fragments.push(h2('Personality'), personalityGrid(character));
+        cols.push(sectionBlock('Personality', personalityGrid(character)));
     }
-    return fragments;
+    return [el('div', { class: 'wide-split' }, ...cols)];
 }
 
 function renderAppearance(character) {
-    banner.replaceChildren(bannerCard(character, derive(character)));
-    return [h2('Character Appearance'), card(null, el('div', { class: 'prose' }, el('p', {}, character.appearance)))];
+    return [sectionBlock('Character Appearance',
+        cardThemed('notebook', null, el('div', { class: 'prose' }, el('p', {}, character.appearance))))];
 }
 
 function renderBackstory(character) {
-    banner.replaceChildren(bannerCard(character, derive(character)));
-    const fragments = [h2('Background Story'), card(null, el('div', { class: 'prose' }, el('p', {}, character.backstory)))];
+    const fragments = [sectionBlock('Background Story',
+        cardThemed('notebook', 'Backstory', el('div', { class: 'prose' }, el('p', {}, character.backstory))))];
     if (isLycanthrope(character)) {
-        fragments.push(h2('Species Lore'));
-        fragments.push(card('Lycanthropy',
-            el('p', { class: 'prose' },
-                `${character.name} carries the lycan (werewolf) curse in their blood — the tufted wolf ears, the tail, and the paw-print markings stay with them even in human form. The guide below covers how lycanthropy works at the table and what it means to play a lycanthrope.`),
-            el('p', {}, wikiA('Embracing Your Wild Side: Playing as a Lycanthrope — D&D Beyond', LYCANTHROPE_GUIDE))));
+        fragments.push(sectionBlock('Species Lore',
+            card('Lycanthropy',
+                el('p', { class: 'prose' },
+                    `${character.name} carries the lycan (werewolf) curse in their blood — the tufted wolf ears, the tail, and the paw-print markings stay with them even in human form. The guide below covers how lycanthropy works at the table and what it means to play a lycanthrope.`),
+                el('p', {}, wikiA('Embracing Your Wild Side: Playing as a Lycanthrope — D&D Beyond', LYCANTHROPE_GUIDE)))));
     }
     return fragments;
 }
 
 function renderStories(character) {
-    banner.replaceChildren(bannerCard(character, derive(character)));
-    const fragments = [h2('Stories')];
-    fragments.push(...character.stories.map((s) =>
-        card(s.title, el('div', { class: 'prose story-card' }, el('p', {}, s.text)))));
-    return fragments;
+    return [sectionBlock('Stories',
+        ...character.stories.map((s) =>
+            cardThemed('notebook', s.title, el('div', { class: 'prose story-card' }, el('p', {}, s.text)))))];
 }
 
 const LYCAN_RE = /\blycan\w*\b|\bwere\w+\b/i;
@@ -583,26 +602,22 @@ function neededReferences(character) {
 }
 
 function renderReference(character) {
-    banner.replaceChildren(bannerCard(character, derive(character)));
-    const fragments = [h2('Reference')];
-
-    fragments.push(card('D&D 5e Wiki — Site Directory',
-        el('p', { class: 'dim' }, 'Every section of the dnd5e.wikidot.com sidebar.'),
-        el('div', { class: 'chips' },
-            Object.entries(SIDEBAR).map(([name, path]) =>
-                el('a', {
-                    class: 'chip',
-                    href: `${WIKI_BASE}${path}`,
-                    target: '_blank',
-                    rel: 'noopener noreferrer',
-                }, name)))));
-
-    fragments.push(card('Needed for This Character',
-        el('p', { class: 'dim' }, 'Wiki pages this character actually uses, derived from the sheet data.'),
-        el('ul', {}, neededReferences(character).map(([label, url]) =>
-            el('li', {}, el('span', { class: 'dot', title: 'In use' }, '● '), wikiA(label, url))))));
-
-    return fragments;
+    return [sectionBlock('Reference',
+        el('div', { class: 'grid cols-2' },
+            card('D&D 5e Wiki — Site Directory',
+                el('p', { class: 'dim' }, 'Every section of the dnd5e.wikidot.com sidebar.'),
+                el('div', { class: 'chips' },
+                    Object.entries(SIDEBAR).map(([name, path]) =>
+                        el('a', {
+                            class: 'chip',
+                            href: `${WIKI_BASE}${path}`,
+                            target: '_blank',
+                            rel: 'noopener noreferrer',
+                        }, name)))),
+            card('Needed for This Character',
+                el('p', { class: 'dim' }, 'Wiki pages this character actually uses, derived from the sheet data.'),
+                el('ul', {}, neededReferences(character).map(([label, url]) =>
+                    el('li', {}, el('span', { class: 'dot', title: 'In use' }, '● '), wikiA(label, url)))))))];
 }
 
 function renderNav(character) {
@@ -632,7 +647,7 @@ function render(keepScroll = false) {
     const section = SECTIONS.find((s) => s.id === state.section && s.when(character)) || SECTIONS[0];
     state.section = section.id;
 
-    banner.replaceChildren();
+    banner.replaceChildren(bannerCard(character, d, Boolean(section.withXP)));
     renderNav(character);
     app.replaceChildren(...section.render(character, d).filter(Boolean));
     if (!keepScroll) window.scrollTo({ top: 0 });
@@ -648,8 +663,7 @@ async function loadCharacter(entry) {
 }
 
 function parseHash() {
-    const id = location.hash.replace(/^#\/?/, '');
-    return id || 'overview';
+    return location.hash.replace(/^#\/?/, '') || 'overview';
 }
 
 async function route() {
@@ -688,7 +702,7 @@ window.addEventListener('hashchange', () => {
     try {
         const res = await fetch('data/characters.json');
         state.manifest = await res.json();
-    } catch (err) {
+    } catch {
         app.replaceChildren(el('p', { class: 'error' }, 'Could not load character manifest. Serve this folder over HTTP (e.g. `python3 -m http.server`).'));
         return;
     }
