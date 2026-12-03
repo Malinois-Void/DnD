@@ -1,6 +1,5 @@
 # JetBrains IDE
 .idea/
 
-# PDFs (any case)
-*.pdf
-*.PDF
+# Character Sheets
+.Character_sheets/
