@@ -1,4 +1,19 @@
 import { ABILITY_KEYS, ABILITY_NAMES, derive, signed } from './rules.js';
+import {
+    LYCANTHROPE_GUIDE,
+    SIDEBAR,
+    WIKI_BASE,
+    backgroundUrl,
+    classUrl,
+    equipmentUrl,
+    featUrl,
+    speciesUrl,
+    spellListUrl,
+    spellUrl,
+    weaponsUrl,
+    categoryUrl,
+    rulesGlossaryActionUrl,
+} from './links.js';
 
 const state = {
     manifest: null,
@@ -9,6 +24,7 @@ const state = {
 
 const app = document.getElementById('app');
 const nav = document.getElementById('section-nav');
+const sectionSelect = document.getElementById('section-select');
 const banner = document.getElementById('char-banner');
 const charSelect = document.getElementById('char-select');
 
@@ -31,6 +47,11 @@ function el(tag, attrs = {}, ...children) {
         node.append(child.nodeType ? child : document.createTextNode(child));
     }
     return node;
+}
+
+function wikiA(name, url) {
+    if (!url) return name;
+    return el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, name);
 }
 
 function store(key, fallback) {
@@ -81,28 +102,26 @@ function defsTable(pairs) {
     return dl;
 }
 
-function pips(id, max, invert = false) {
-    const used = store(id, invert ? max : 0);
+function pips(id, max) {
+    const used = store(id, 0);
     const wrap = el('span', { class: 'pips', role: 'group', 'aria-label': id });
     for (let i = 0; i < max; i++) {
-        const isUsed = invert ? i < max - used : i < used;
         const pip = el('button', {
-            class: `pip${isUsed ? ' used' : ''}`,
+            class: `pip${i < used ? ' used' : ''}`,
             type: 'button',
             'aria-label': `${id} ${i + 1}`,
         });
         pip.addEventListener('click', () => {
-            const current = store(id, invert ? max : 0);
-            const next = invert ? max - (i + 1) : i + 1 === current ? i : i + 1;
+            const next = i + 1 === store(id, 0) ? i : i + 1;
             saveStore(id, next);
-            render();
+            render(true);
         });
         wrap.append(pip);
     }
     const reset = el('button', { class: 'reset', type: 'button' }, 'Reset');
     reset.addEventListener('click', () => {
-        saveStore(id, invert ? max : 0);
-        render();
+        saveStore(id, 0);
+        render(true);
     });
     return el('span', { class: 'tracker-row' }, wrap, reset);
 }
@@ -111,6 +130,76 @@ function trackerRow(label, meta, id, max) {
     return el('div', { class: 'tracker-row' },
         el('span', {}, label, el('span', { class: 'dim' }, meta)),
         pips(id, max));
+}
+
+function hpBase(character) {
+    const hp = character.combat?.hp;
+    if (!hp || !hp.max) return 0;
+    return Math.max(0, Math.min(hp.max, Number(hp.current ?? hp.max) || 0));
+}
+
+function currentHp(character) {
+    const hp = character.combat?.hp;
+    if (!hp || !hp.max) return 0;
+    return Math.max(0, Math.min(hp.max, Number(store('hp', hpBase(character))) || 0));
+}
+
+function hpTrackerRow(character) {
+    const hp = character.combat?.hp;
+    if (!hp || !hp.max) return null;
+    const setHp = (v) => {
+        saveStore('hp', Math.max(0, Math.min(hp.max, v)));
+        render(true);
+    };
+    const cur = currentHp(character);
+    const meta = `(${cur} / ${hp.max}${hp.temp ? ` · +${hp.temp} temp` : ''})`;
+    const minus = el('button', { class: 'step', type: 'button', 'aria-label': 'Lose 1 HP' }, '−');
+    minus.addEventListener('click', () => setHp(currentHp(character) - 1));
+    const value = el('span', { class: 'hp-value' }, `${cur} / ${hp.max}`);
+    const plus = el('button', { class: 'step', type: 'button', 'aria-label': 'Gain 1 HP' }, '+');
+    plus.addEventListener('click', () => setHp(currentHp(character) + 1));
+    const reset = el('button', { class: 'reset', type: 'button' }, 'Reset');
+    reset.addEventListener('click', () => {
+        saveStore('hp', hpBase(character));
+        render(true);
+    });
+    const pct = Math.round((cur / hp.max) * 100);
+    const bar = el('div', { class: `meter hp-meter${cur <= hp.max / 4 ? ' low' : ''}` },
+        el('span', { style: `width:${pct}%` }));
+    return el('div', { class: 'hp-tracker' },
+        el('div', { class: 'tracker-row' },
+            el('span', {}, 'Hit Points', el('span', { class: 'dim' }, meta)),
+            el('span', { class: 'tracker-row' },
+                el('span', { class: 'hp-controls' }, minus, value, plus),
+                reset)),
+        bar);
+}
+
+function slotTrackerRows(d) {
+    const sc = d.spellcasting;
+    if (!sc || !sc.slots || !sc.slots.length) return [];
+    return sc.slots.map((count, i) =>
+        trackerRow(`Spell Slots · Level ${i + 1}`, `(${count} slots)`, `slots:${i + 1}`, count));
+}
+
+function hasTrackers(character, d) {
+    return Boolean(character.resources?.length || d.spellcasting?.slots.length || character.combat?.hp);
+}
+
+function trackerCard(character, d) {
+    return card('Trackers',
+        hpTrackerRow(character),
+        ...character.resources.map((r) => trackerRow(r.name, `(${r.max} / ${r.recharge})`, `res:${r.id}`, r.max)),
+        ...slotTrackerRows(d));
+}
+
+function personalityGrid(character) {
+    return el('div', { class: 'grid cols-2' },
+        card('Traits', el('p', {}, character.personality.traits)),
+        card('Ideals', el('p', {}, character.personality.ideals)),
+        card('Bonds', el('p', {}, character.personality.bonds)),
+        card('Flaws', el('p', {}, character.personality.flaws)),
+    );
 }
 
 function prepToggle(spellName) {
@@ -142,10 +231,17 @@ const SECTIONS = [
     { id: 'appearance', label: 'Appearance', render: renderAppearance, when: (c) => !!c.appearance },
     { id: 'backstory', label: 'Backstory', render: renderBackstory, when: (c) => !!c.backstory },
     { id: 'stories', label: 'Stories', render: renderStories, when: (c) => (c.stories || []).length > 0 },
+    { id: 'reference', label: 'Reference', render: renderReference, when: () => true },
 ];
 
 function classLine(character) {
-    return character.classes.map((c) => `${c.name} ${c.level}${c.subclass ? ` · ${c.subclass}` : ''}`).join(' / ');
+    return el('span', {},
+        ...character.classes.flatMap((c, i) => {
+            const part = el('span', {},
+                wikiA(c.name, classUrl(c.name)),
+                ` ${c.level}${c.subclass ? ` · ${c.subclass}` : ''}`);
+            return i ? [' / ', part] : [part];
+        }));
 }
 
 function quickStat(value, label) {
@@ -159,11 +255,16 @@ function bannerCard(character, d, withXP = false) {
     return el('div', { class: 'banner-card' },
         el('h1', {}, character.name),
         el('p', { class: 'banner-sub' },
-            `${classLine(character)} · ${character.species} · ${character.background} · Player: ${character.player}` +
+            classLine(character),
+            ' · ',
+            wikiA(character.species, speciesUrl(character.species)),
+            ` · `,
+            wikiA(character.background, backgroundUrl(character.background)),
+            ` · Player: ${character.player}` +
             (withXP && character.experience ? ` · XP: ${character.experience}` : '')),
         el('div', { class: 'quick-stats' },
             quickStat(character.combat.ac, 'AC'),
-            quickStat(`${character.combat.hp.current}/${character.combat.hp.max}`, 'HP'),
+            quickStat(`${currentHp(character)}/${character.combat.hp.max}`, 'HP'),
             quickStat(signed(d.initiative.mod), 'Initiative'),
             quickStat(character.combat.speed.map((s) => s.value).join(', '), 'Speed'),
             quickStat(signed(d.proficiencyBonus), 'Prof.'),
@@ -177,21 +278,14 @@ function renderOverview(character, d) {
 
     const fragments = [];
     if (character.personality) {
-        fragments.push(h2('Personality'));
-        fragments.push(el('div', { class: 'grid cols-2' },
-            card('Traits', el('p', {}, character.personality.traits)),
-            card('Ideals', el('p', {}, character.personality.ideals)),
-            card('Bonds', el('p', {}, character.personality.bonds)),
-            card('Flaws', el('p', {}, character.personality.flaws)),
-        ));
+        fragments.push(h2('Personality'), personalityGrid(character));
     }
-    if (character.resources?.length) {
-        fragments.push(h2('Resources'));
-        fragments.push(card('Trackers',
-            ...character.resources.map((r) => trackerRow(r.name, `(${r.max} / ${r.recharge})`, `res:${r.id}`, r.max))));
+    if (hasTrackers(character, d)) {
+        fragments.push(h2('Resources'), trackerCard(character, d));
     }
     if (character.details) {
-        const pairs = ['Allies', 'Organizations', 'Enemies', 'Faith', 'Alignment'].map((k) => [k, character.details[k]]);
+        const pairs = ['Allies', 'Organizations', 'Enemies', 'Faith', 'Alignment'].map((k) =>
+            [k, character.details[k]]);
         fragments.push(h2('Connections'));
         fragments.push(card('Allies & Organizations', defsTable(pairs)));
     }
@@ -235,7 +329,7 @@ function renderStats(character, d) {
             ['Armor Class', character.combat.ac],
             ['Initiative', `${signed(d.initiative.mod)}${d.initiative.featBonus ? ` (DEX ${signed(d.abilities.dex.mod)} + Alert ${signed(d.initiative.featBonus)})` : ''}`],
             ['Speed', character.combat.speed.map((s) => `${s.value} (${s.type})`).join(', ')],
-            ['Hit Points', `${character.combat.hp.current} / ${character.combat.hp.max}${character.combat.hp.temp ? ` (+${character.combat.hp.temp} temp)` : ''}`],
+            ['Hit Points', `${currentHp(character)} / ${character.combat.hp.max}${character.combat.hp.temp ? ` (+${character.combat.hp.temp} temp)` : ''}`],
             ['Hit Dice', `${character.combat.hitDice.total}${character.combat.hitDice.die}`],
         ])),
         card('Senses', defsTable([
@@ -251,8 +345,11 @@ function renderStats(character, d) {
 
 function renderAttacks(character) {
     banner.replaceChildren(bannerCard(character, derive(character)));
+    const spellNames = new Set((character.spells || []).map((s) => s.name.toLowerCase()));
     const rows = character.attacks.map((a) => el('tr', {},
-        el('td', {}, a.name),
+        el('td', {}, spellNames.has(a.name.toLowerCase())
+            ? wikiA(a.name, spellUrl(a.name))
+            : wikiA(a.name, weaponsUrl())),
         el('td', {}, a.hit),
         el('td', {}, a.damage),
         el('td', { class: 'dim' }, a.notes || '—')));
@@ -264,12 +361,18 @@ function renderAttacks(character) {
 }
 
 function renderActions(character) {
-    banner.replaceChildren(bannerCard(character, derive(character)));
+    const d = derive(character);
+    banner.replaceChildren(bannerCard(character, d));
     const a = character.actions;
     const fragments = [h2('Actions')];
 
     fragments.push(card('Standard Actions', el('div', { class: 'chips' },
-        a.standard.map((name) => el('span', { class: 'chip' }, name)))));
+        a.standard.map((name) => {
+            const url = rulesGlossaryActionUrl(name);
+            return url
+                ? el('a', { class: 'chip', href: url, target: '_blank', rel: 'noopener noreferrer' }, name)
+                : el('span', { class: 'chip' }, name);
+        }))));
 
     if (a.bonus?.length) {
         fragments.push(h2('Bonus Actions'));
@@ -287,10 +390,8 @@ function renderActions(character) {
             el('div', { class: 'body' }, el('p', {}, s.text)))));
     }
 
-    if (character.resources?.length) {
-        fragments.push(h2('Feature Trackers'));
-        fragments.push(card('Trackers',
-            ...character.resources.map((r) => trackerRow(r.name, `(${r.max} / ${r.recharge})`, `res:${r.id}`, r.max))));
+    if (hasTrackers(character, d)) {
+        fragments.push(h2('Feature Trackers'), trackerCard(character, d));
     }
     return fragments;
 }
@@ -300,15 +401,17 @@ function renderFeatures(character) {
     const f = character.features || {};
     const fragments = [h2('Features & Traits')];
     const groups = [
-        ['Class Features', f.class],
-        ['Species Traits', f.species],
-        ['Feats', f.feats],
+        ['Class Features', f.class, false],
+        ['Species Traits', f.species, false],
+        ['Feats', f.feats, true],
     ];
-    for (const [title, list] of groups) {
+    for (const [title, list, linkFeats] of groups) {
         if (!list?.length) continue;
         fragments.push(h2(title));
         fragments.push(...list.map((feat) => el('details', { class: 'feature' },
-            el('summary', {}, feat.name, feat.ref ? el('span', { class: 'ref' }, `· ${feat.ref}`) : null),
+            el('summary', {},
+                linkFeats ? wikiA(feat.name, featUrl(feat.name)) : feat.name,
+                feat.ref ? el('span', { class: 'ref' }, `· ${feat.ref}`) : null),
             el('div', { class: 'body' },
                 feat.text ? el('p', {}, feat.text) : null,
                 feat.sub ? el('ul', {}, feat.sub.map((s) => el('li', {}, s))) : null))));
@@ -318,7 +421,16 @@ function renderFeatures(character) {
 
 function renderProficiencies(character) {
     banner.replaceChildren(bannerCard(character, derive(character)));
-    return [h2('Proficiencies & Training'), card(null, defsTable(Object.entries(character.proficiencies)))];
+    const pairs = Object.entries(character.proficiencies).map(([key, value]) => [
+        wikiA(key, categoryUrl(key)),
+        value,
+    ]);
+    return [h2('Proficiencies & Training'), card(null, defsTable(pairs))];
+}
+
+function sourceLink(source) {
+    if (/druid/i.test(source)) return wikiA(source, spellListUrl('druid'));
+    return source;
 }
 
 function renderSpells(character, d) {
@@ -326,15 +438,13 @@ function renderSpells(character, d) {
     const sc = d.spellcasting;
     const fragments = [h2('Spellcasting')];
     fragments.push(card('Spellcasting', defsTable([
-        ['Class', sc.class],
+        ['Class', wikiA(sc.class, classUrl(sc.class))],
         ['Ability', ABILITY_NAMES[sc.ability]],
         ['Spell Save DC', sc.saveDC],
         ['Spell Attack Bonus', signed(sc.attackBonus)],
     ])));
 
-    const slotRows = sc.slots.map((count, i) =>
-        trackerRow(`Level ${i + 1}`, `(${count} slots)`, `slots:${i + 1}`, count));
-    fragments.push(card('Spell Slots', ...slotRows, el('p', { class: 'dim' }, 'Slots are derived from your class level (full-caster table).')));
+    fragments.push(card('Spell Slots', ...slotTrackerRows(d), el('p', { class: 'dim' }, 'Slots are derived from your class level (full-caster table).')));
 
     const levels = [...new Set(character.spells.map((s) => s.level))].sort((a, b) => a - b);
     for (const level of levels) {
@@ -342,8 +452,8 @@ function renderSpells(character, d) {
         fragments.push(h2(label));
         const rows = character.spells.filter((s) => s.level === level).map((s) => el('tr', {},
             el('td', {}, prepToggle(s.name)),
-            el('td', {}, s.name),
-            el('td', { class: 'dim' }, s.source),
+            el('td', {}, wikiA(s.name, spellUrl(s.name))),
+            el('td', { class: 'dim' }, sourceLink(s.source)),
             el('td', {}, s.saveAttack),
             el('td', {}, s.time),
             el('td', {}, s.range),
@@ -370,7 +480,7 @@ function renderEquipment(character, d) {
                 el('thead', {}, el('tr', {},
                     el('th', {}, 'Name'), el('th', { class: 'center' }, 'Qty'), el('th', { class: 'center' }, 'Weight'))),
                 el('tbody', {}, group.items.map((item) => el('tr', {},
-                    el('td', {}, item.name),
+                    el('td', {}, wikiA(item.name, equipmentUrl(item.name))),
                     el('td', { class: 'center' }, item.qty),
                     el('td', { class: 'center' }, item.weight ? `${item.weight} lb.` : '—'))))))));
     }
@@ -407,15 +517,10 @@ function renderEquipment(character, d) {
 function renderDetails(character) {
     banner.replaceChildren(bannerCard(character, derive(character)));
     const fragments = [h2('Character Details')];
-    fragments.push(card('Basic Information', defsTable(Object.entries(character.details))));
+    fragments.push(card('Basic Information',
+        defsTable(Object.entries(character.details))));
     if (character.personality) {
-        fragments.push(h2('Personality'));
-        fragments.push(el('div', { class: 'grid cols-2' },
-            card('Traits', el('p', {}, character.personality.traits)),
-            card('Ideals', el('p', {}, character.personality.ideals)),
-            card('Bonds', el('p', {}, character.personality.bonds)),
-            card('Flaws', el('p', {}, character.personality.flaws)),
-        ));
+        fragments.push(h2('Personality'), personalityGrid(character));
     }
     return fragments;
 }
@@ -427,7 +532,15 @@ function renderAppearance(character) {
 
 function renderBackstory(character) {
     banner.replaceChildren(bannerCard(character, derive(character)));
-    return [h2('Background Story'), card(null, el('div', { class: 'prose' }, el('p', {}, character.backstory)))];
+    const fragments = [h2('Background Story'), card(null, el('div', { class: 'prose' }, el('p', {}, character.backstory)))];
+    if (isLycanthrope(character)) {
+        fragments.push(h2('Species Lore'));
+        fragments.push(card('Lycanthropy',
+            el('p', { class: 'prose' },
+                `${character.name} carries the lycan (werewolf) curse in their blood — the tufted wolf ears, the tail, and the paw-print markings stay with them even in human form. The guide below covers how lycanthropy works at the table and what it means to play a lycanthrope.`),
+            el('p', {}, wikiA('Embracing Your Wild Side: Playing as a Lycanthrope — D&D Beyond', LYCANTHROPE_GUIDE))));
+    }
+    return fragments;
 }
 
 function renderStories(character) {
@@ -438,13 +551,69 @@ function renderStories(character) {
     return fragments;
 }
 
+const LYCAN_RE = /\blycan\w*\b|\bwere\w+\b/i;
+
+function isLycanthrope(character) {
+    const haystack = [
+        character.species,
+        character.appearance,
+        character.backstory,
+        ...(character.features?.species || []).map((f) => `${f.name} ${f.text || ''}`),
+    ].filter(Boolean).join(' ');
+    return LYCAN_RE.test(haystack);
+}
+
+function neededReferences(character) {
+    const seen = new Set();
+    const refs = [];
+    const add = (label, url) => {
+        if (!url || seen.has(label)) return;
+        seen.add(label);
+        refs.push([label, url]);
+    };
+    for (const c of character.classes || []) {
+        add(`${c.name} (class)`, classUrl(c.name));
+        if (c.subclass) add(c.subclass, classUrl(c.name));
+    }
+    if (character.spellcasting) add(`${character.spellcasting.class} spell list`, spellListUrl(character.spellcasting.class));
+    if (character.species) add(`${character.species} (lineage)`, speciesUrl(character.species));
+    if (character.background) add(`${character.background} (background)`, backgroundUrl(character.background));
+    for (const feat of character.features?.feats || []) add(feat.name, featUrl(feat.name));
+    return refs;
+}
+
+function renderReference(character) {
+    banner.replaceChildren(bannerCard(character, derive(character)));
+    const fragments = [h2('Reference')];
+
+    fragments.push(card('D&D 5e Wiki — Site Directory',
+        el('p', { class: 'dim' }, 'Every section of the dnd5e.wikidot.com sidebar.'),
+        el('div', { class: 'chips' },
+            Object.entries(SIDEBAR).map(([name, path]) =>
+                el('a', {
+                    class: 'chip',
+                    href: `${WIKI_BASE}${path}`,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                }, name)))));
+
+    fragments.push(card('Needed for This Character',
+        el('p', { class: 'dim' }, 'Wiki pages this character actually uses, derived from the sheet data.'),
+        el('ul', {}, neededReferences(character).map(([label, url]) =>
+            el('li', {}, el('span', { class: 'dot', title: 'In use' }, '● '), wikiA(label, url))))));
+
+    return fragments;
+}
+
 function renderNav(character) {
-    nav.replaceChildren(...SECTIONS
-        .filter((s) => s.when(character))
-        .map((s) => el('a', {
-            href: `#/${s.id}`,
-            class: s.id === state.section ? 'active' : null,
-        }, s.label)));
+    const visible = SECTIONS.filter((s) => s.when(character));
+    nav.replaceChildren(...visible.map((s) => el('a', {
+        href: `#/${s.id}`,
+        class: s.id === state.section ? 'active' : null,
+    }, s.label)));
+    sectionSelect.replaceChildren(...visible.map((s) =>
+        el('option', { value: s.id }, s.label)));
+    if (state.section) sectionSelect.value = state.section;
 }
 
 function renderSelect() {
@@ -453,7 +622,7 @@ function renderSelect() {
     if (state.characterId) charSelect.value = state.characterId;
 }
 
-function render() {
+function render(keepScroll = false) {
     const character = state.characters.get(state.characterId);
     if (!character) {
         app.replaceChildren(el('p', { class: 'error' }, 'Character not found.'));
@@ -466,7 +635,7 @@ function render() {
     banner.replaceChildren();
     renderNav(character);
     app.replaceChildren(...section.render(character, d).filter(Boolean));
-    window.scrollTo({ top: 0 });
+    if (!keepScroll) window.scrollTo({ top: 0 });
 }
 
 async function loadCharacter(entry) {
@@ -503,6 +672,11 @@ charSelect.addEventListener('change', () => {
     state.characterId = charSelect.value;
     writeGlobal('lastChar', state.characterId);
     location.hash = `#/overview@${state.characterId}`;
+    void route();
+});
+
+sectionSelect.addEventListener('change', () => {
+    location.hash = `#/${sectionSelect.value}@${state.characterId}`;
     void route();
 });
 

@@ -65,7 +65,7 @@ export function proficiencyBonus(level) {
     return 2 + Math.floor((level - 1) / 4);
 }
 
-export function spellSlots(character) {
+function spellSlots(character) {
     const sc = character.spellcasting || {};
     if (Array.isArray(sc.slots)) return sc.slots;
     if (sc.slots === 'full-caster' || sc.table === 'full-caster') {
@@ -74,7 +74,7 @@ export function spellSlots(character) {
     return [];
 }
 
-export function totalLevel(character) {
+function totalLevel(character) {
     return (character.classes || []).reduce((sum, c) => sum + c.level, 0);
 }
 
