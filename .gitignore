@@ -1,6 +1,6 @@
-.idea
+# JetBrains IDE
 .idea/
-.idea/**
 
-**.pdf
-*.[pP][dD][fF]
+# PDFs (any case)
+*.pdf
+*.PDF
