@@ -1,5 +1,7 @@
 # JetBrains IDE
+.idea
 .idea/
+.idea/**
 
 # Character Sheets
 .Character_sheets/
